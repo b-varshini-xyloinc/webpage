@@ -1,0 +1,30 @@
+[
+  {
+    "id": "sol_001",
+    "name": "Analytics Chat Agent",
+    "category": "Business Operations",
+    "description": "Get insights from business data using natural-language questions.",
+    "industries": ["Retail", "Finance", "Healthcare"]
+  },
+  {
+    "id": "sol_002",
+    "name": "Social Media Automation",
+    "category": "Marketing",
+    "description": "Plan, draft, and schedule social media content.",
+    "industries": ["Retail", "Education", "E-commerce"]
+  },
+  {
+    "id": "sol_003",
+    "name": "Website Chat Agent",
+    "category": "Customer Support",
+    "description": "Answer visitor questions and capture potential leads.",
+    "industries": ["Real Estate", "Healthcare", "E-commerce"]
+  },
+  {
+    "id": "sol_004",
+    "name": "E-commerce Chat Agent",
+    "category": "Sales",
+    "description": "Help customers discover products and get order support.",
+    "industries": ["E-commerce", "Retail"]
+  }
+]
