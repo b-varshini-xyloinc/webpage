@@ -1,0 +1,36 @@
+import "./ConsultationSection.css";
+import "../common/Button.css";
+import "../common/Typography.css";
+
+function ConsultationSection() {
+  return (
+    <section className="section consultation-section" id="consultation">
+      <div className="consultation-copy">
+        <p className="eyebrow">Your next step</p>
+        <h2>Ready to Install AI Systems That Generate Revenue?</h2>
+        <p>Most companies sell tools. XYLO4AI builds systems that drive real business outcomes.</p>
+        <ul>
+          <li>Free initial consultation</li>
+          <li>Custom AI strategy for your business</li>
+          <li>ROI analysis and timeline</li>
+          <li>No commitment required</li>
+        </ul>
+        <a className="button demo-button" href="/request">
+          <span>Book Your Free Demo</span>
+        </a>
+        <small>Join 100+ founders who’ve transformed their businesses with AI</small>
+      </div>
+      <div className="consultation-art">
+        <img
+          className="consultation-image"
+          src="/images/consultation-phone-scene.svg"
+          alt="Two young founders, a woman and man in casual business clothes, reviewing an AI growth plan on a phone"
+        />
+        <span className="business-speech business-speech-one" aria-hidden="true">Here’s your growth plan</span>
+        <span className="business-speech business-speech-two" aria-hidden="true">Let’s make it happen!</span>
+      </div>
+    </section>
+  );
+}
+
+export default ConsultationSection;

@@ -1,0 +1,70 @@
+.solutions-section { padding-top: 58px; padding-bottom: 62px; }
+.solution-list { max-width: 720px; margin: 0 auto; display: grid; gap: 13px; }
+.solution-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 78px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: #f1f5fa;
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+.solution-copy { flex: 1; padding-right: 150px; }
+.solution-icon {
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #fff;
+  background: linear-gradient(140deg, var(--purple), var(--pink));
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+.solution-icon svg { width: 20px; height: 20px; }
+.solution-row:hover { background: linear-gradient(110deg, #f8f2ff, #fff1f8); box-shadow: 0 8px 20px #7540aa20; }
+.solution-row:hover .solution-icon { box-shadow: 0 5px 14px #8628f555; transform: scale(1.1) rotate(4deg); }
+.solution-art {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: 14px;
+  width: 130px;
+  height: 94px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(12px, -50%) scale(0.86);
+  transition: opacity 220ms ease, transform 220ms ease, box-shadow 220ms ease;
+}
+.solution-art svg { width: 100%; height: 100%; }
+.solution-row:hover .solution-art,
+.solution-row:focus-within .solution-art {
+  opacity: 1;
+  box-shadow: 0 8px 18px #8628f522;
+  transform: translate(0, -50%) scale(1.04);
+}
+.solution-row h3 { margin: 0 0 3px; font-size: 0.9rem; }
+.solution-row p { margin: 0 0 4px; color: var(--muted); font-size: 0.72rem; }
+.solution-row a { color: var(--purple); font-size: 0.72rem; font-weight: 700; }
+.solution-row a:hover { text-decoration: underline; }
+.notice { margin: 4px 0; color: #536078; font-size: 0.8rem; }
+.error { color: #b42318; }
+
+@media (hover: none), (max-width: 900px) {
+  .solution-art { opacity: 1; transform: translateY(-50%); }
+}
+
+@media (max-width: 620px) {
+  .solution-copy { padding-right: 104px; }
+  .solution-art { right: 10px; width: 92px; height: 66px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solution-row, .solution-icon, .solution-art { transition: none; }
+}

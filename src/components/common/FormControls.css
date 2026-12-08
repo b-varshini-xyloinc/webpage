@@ -1,0 +1,31 @@
+input, select, textarea { font: inherit; }
+
+.request-form, .contact-form {
+  display: grid;
+  gap: 14px;
+  padding: 25px;
+  border: 1px solid #eef0f5;
+  background: #fff;
+  box-shadow: 0 8px 28px #1a21400a;
+}
+.request-form label, .contact-form label {
+  display: grid;
+  gap: 7px;
+  color: #46516a;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+input, select, textarea {
+  width: 100%;
+  border: 1px solid #dfe4ed;
+  border-radius: 8px;
+  padding: 11px;
+  color: #17213a;
+  background: #fff;
+}
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid #8628f555;
+  border-color: var(--purple);
+}
+textarea { resize: vertical; }
+.form-status { margin: 4px 0; color: #536078; font-size: 0.8rem; }
