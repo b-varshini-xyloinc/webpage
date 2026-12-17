@@ -40,7 +40,16 @@ app.post("/api/leads", async (req, res, next) => {
     }
 
     const filePath = path.join(dataDirectory, "leads.json");
-    const leads = JSON.parse(await fs.readFile(filePath, "utf8"));
+
+    let leads = [];
+
+    try {
+      leads = JSON.parse(await fs.readFile(filePath, "utf8"));
+    } catch (error) {
+      if (error.code !== "ENOENT") {
+        throw error;
+      }
+    }
     const lead = {
       id: randomUUID(),
       name: name.trim(),
@@ -60,12 +69,19 @@ app.post("/api/leads", async (req, res, next) => {
     next(error);
   }
 });
+app.use("/api", (req, res) => {
+  res.status(404).json({ error: "API route not found" });
+});
 
+app.use(express.static(path.join(__dirname, "../dist")));
+
+app.get("*", (req, res) => {
+  res.sendFile(path.join(__dirname, "../dist/index.html"));
+});
 app.use((error, req, res, next) => {
   console.error(error);
   res.status(500).json({ error: "Something went wrong on the server." });
 });
-
-app.listen(port, () => {
-  console.log(`API server listening on http://localhost:${port}`);
+app.listen(port, "0.0.0.0", () => {
+  console.log(`API server listening on port ${port}`);
 });
