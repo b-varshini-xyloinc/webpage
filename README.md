@@ -55,6 +55,8 @@ On Windows, if PowerShell blocks the `npm` script, use `npm.cmd` in place of `np
 | `GET` | `/api/solutions` | Return the solution list from `server/data/solutions.json` |
 | `POST` | `/api/leads` | Validate and save a contact or demo request to `server/data/leads.json` |
 
+Vercel serves `/api/solutions` through `api/solutions.js`; the local development setup continues to use the Express API server.
+
 ## Project structure
 
 ```text
