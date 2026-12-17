@@ -58,6 +58,14 @@ On Windows, if PowerShell blocks the `npm` script, use `npm.cmd` in place of `np
 ## Project structure
 
 ```text
+index.html
+package.json
+vite.config.js
+public/
+  images/
+    consultation-phone-scene.svg
+    footer-ai-badge.png
+    footer-support-badge.png
 server/
   data/
     leads.json
@@ -67,6 +75,42 @@ src/
   App.jsx
   main.jsx
   style.css
-index.html
-vite.config.js
+  components/
+    common/
+      BackgroundRobots.css
+      BackgroundRobots.jsx
+      BrandIcon.css
+      BrandIcon.jsx
+      Button.css
+      FormControls.css
+      Typography.css
+    home/
+      BenefitsSection.css
+      BenefitsSection.jsx
+      ConsultationSection.css
+      ConsultationSection.jsx
+      ContactSection.css
+      ContactSection.jsx
+      HeroSection.css
+      HeroSection.jsx
+      IndustrySection.css
+      IndustrySection.jsx
+      SolutionsSection.css
+      SolutionsSection.jsx
+    icons/
+      FeatureIcons.jsx
+    layout/
+      SiteFooter.css
+      SiteFooter.jsx
+      SiteHeader.css
+      SiteHeader.jsx
+  data/
+    siteContent.js
+  pages/
+    HomePage.css
+    HomePage.jsx
+    RequestPage.css
+    RequestPage.jsx
+  providers/
+    SolutionsProvider.jsx
 ```
