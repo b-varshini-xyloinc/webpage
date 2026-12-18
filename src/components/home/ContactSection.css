@@ -29,6 +29,8 @@
 .contact-details small { margin-top: 6px; color: #edd9ff; }
 .contact-form { border-radius: 0 16px 16px 0; }
 .contact-form h3 { margin: 0; font-size: 1rem; }
+.contact-submit { display: flex; --guide-size: 76px; }
+.contact-submit .button { flex: 1; }
 
 @media (max-width: 620px) {
   .contact-section { grid-template-columns: 1fr; gap: 24px; }

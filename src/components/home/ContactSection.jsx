@@ -2,6 +2,7 @@ import "./ContactSection.css";
 import "../common/Button.css";
 import "../common/FormControls.css";
 import "../common/Typography.css";
+import PointingGuide from "../common/PointingGuide.jsx";
 
 function ContactSection({
   contact,
@@ -52,9 +53,12 @@ function ContactSection({
             onChange={(event) => setContact({ ...contact, message: event.target.value })}
           />
         </label>
-        <button className="button" type="submit" disabled={isSendingContact}>
-          {isSendingContact ? "Sending…" : "Submit"}
-        </button>
+        <div className="guided-action contact-submit">
+          <button className="button" type="submit" disabled={isSendingContact}>
+            {isSendingContact ? "Sending…" : "Submit"}
+          </button>
+          <PointingGuide />
+        </div>
         {contactStatus && <p className="form-status" role="status">{contactStatus}</p>}
       </form>
     </section>

@@ -1,6 +1,7 @@
 import "./SiteHeader.css";
 import "../common/Button.css";
 import BrandIcon from "../common/BrandIcon.jsx";
+import PointingGuide from "../common/PointingGuide.jsx";
 
 function SiteHeader() {
   return (
@@ -17,7 +18,10 @@ function SiteHeader() {
         <a href="#consultation">Demo</a>
         <a href="#contact">Contact Us</a>
       </nav>
-      <a className="button button-small" href="#consultation">Get Started</a>
+      <div className="guided-action header-action">
+        <a className="button button-small" href="#consultation">Get Started</a>
+        <PointingGuide />
+      </div>
     </header>
   );
 }

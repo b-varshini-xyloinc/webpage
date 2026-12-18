@@ -1,0 +1,70 @@
+.guided-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+}
+.pointing-guide {
+  position: relative;
+  display: block;
+  flex: 0 1 var(--guide-size, 84px);
+  width: var(--guide-size, 84px);
+  min-width: 0;
+  aspect-ratio: 1;
+  pointer-events: none;
+  user-select: none;
+}
+.pointing-guide img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.pointing-guide .pointing-guide-arm {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pointing-guide-body {
+    clip-path: polygon(36% 0, 100% 0, 100% 100%, 0 100%, 0 76%, 21% 69%, 36% 59%);
+  }
+
+  .pointing-guide .pointing-guide-arm {
+    position: absolute;
+    inset: 0;
+    display: block;
+    clip-path: polygon(0 0, 36% 0, 36% 59%, 26% 73%, 0 82%);
+    transform-origin: 29% 66%;
+  }
+
+  .pointing-guide[data-gesture] {
+    --gesture-duration: 4.5s;
+  }
+  .pointing-guide[data-gesture] .pointing-guide-arm {
+    animation: guide-point var(--gesture-duration) ease-in-out infinite;
+  }
+  .pointing-guide[data-gesture]::after {
+    position: absolute;
+    top: 42%;
+    left: -5%;
+    width: clamp(10px, 22%, 17px);
+    aspect-ratio: 1;
+    border: 2px solid #a95af2;
+    border-radius: 50%;
+    opacity: 0;
+    content: "";
+    translate: -50% -50%;
+    animation: guide-tap var(--gesture-duration) ease-out infinite;
+  }
+}
+
+@keyframes guide-point {
+  0%, 20%, 40%, 100% { rotate: 0deg; }
+  5%, 25% { rotate: -9deg; }
+  10%, 14%, 30%, 34% { rotate: 16deg; }
+}
+@keyframes guide-tap {
+  0%, 8%, 28% { opacity: 0; transform: scale(0.35); }
+  10%, 30% { opacity: 0.9; transform: scale(0.55); }
+  17%, 37%, 100% { opacity: 0; transform: scale(1.45); }
+}

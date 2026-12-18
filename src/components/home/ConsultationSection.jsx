@@ -1,6 +1,7 @@
 import "./ConsultationSection.css";
 import "../common/Button.css";
 import "../common/Typography.css";
+import PointingGuide from "../common/PointingGuide.jsx";
 
 function ConsultationSection() {
   return (
@@ -15,9 +16,12 @@ function ConsultationSection() {
           <li>ROI analysis and timeline</li>
           <li>No commitment required</li>
         </ul>
-        <a className="button demo-button" href="/request">
-          <span>Book Your Free Demo</span>
-        </a>
+        <div className="guided-action">
+          <a className="button demo-button" href="/request">
+            <span>Book Your Free Demo</span>
+          </a>
+          <PointingGuide />
+        </div>
         <small>Join 100+ founders who’ve transformed their businesses with AI</small>
       </div>
       <div className="consultation-art">

@@ -28,6 +28,7 @@
 .site-header .brand-name { color: #372449; }
 .site-header .brand-name > span { color: #753b9c; }
 .site-header .brand-name small { color: #523c65; }
+.header-action { --guide-size: 48px; }
 .site-header nav { display: flex; align-items: center; gap: clamp(12px, 2.2vw, 30px); }
 .site-header nav a {
   padding: 8px 11px;
@@ -61,6 +62,7 @@
 }
 
 @media (max-width: 620px) {
+  .header-action { --guide-size: 40px; }
   .site-header { padding: 12px 5vw; }
   .site-header nav { justify-content: flex-start; gap: 13px; }
   .site-header nav a { font-size: 0.72rem; }
