@@ -1,17 +1,19 @@
 .request-page {
+  --muted: #b9bfdb;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   min-height: 100vh;
   padding: 0 max(6vw, calc((100vw - 1120px) / 2)) 70px;
-  background: transparent;
+  color: #f3f2ff;
+  background: radial-gradient(ellipse at 16% 10%, #2b1b4d, transparent 57%), #0b0d20;
 }
 .request-page::before {
   position: absolute;
   z-index: -1;
   inset: 0 0 auto;
   height: 380px;
-  background: linear-gradient(180deg, #5d27841f 0%, #5d27840d 60%, transparent 100%);
+  background: linear-gradient(140deg, #6655a638, transparent 68%);
   content: "";
   pointer-events: none;
 }
@@ -22,8 +24,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid #eee8f5;
+  border-bottom: 1px solid #ac96f342;
 }
+.request-header .brand-name { color: #f4f0ff; }
+.request-header .brand-name small { color: #c3badf; }
 .nav-button {
   padding: 8px 11px;
   border: 1px solid #ece8f4;
@@ -64,7 +68,8 @@
   align-items: start;
   gap: 50px;
 }
-.request-intro h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.request-intro h1 { font-size: clamp(2.15rem, 4.7vw, 4rem); letter-spacing: -0.055em; }
+.request-intro .eyebrow, .request-success .eyebrow { color: #dab5ff; }
 .request-intro > p:last-child { color: var(--muted); line-height: 1.7; }
 .request-promise {
   max-width: 320px;
@@ -73,11 +78,11 @@
   gap: 12px;
   margin-top: 28px;
   padding: 14px;
-  border: 1px solid #eee5fa;
+  border: 1px solid #ac96f350;
   border-radius: 12px;
-  color: #5a4b70;
-  background: #ffffffd9;
-  box-shadow: 0 8px 22px #5c317d12;
+  color: #ded6f4;
+  background: #211a3aee;
+  box-shadow: 0 8px 22px #05051340;
 }
 .request-promise span {
   width: 36px;
@@ -94,27 +99,31 @@
 .request-promise p { margin: 0; font-size: 0.78rem; line-height: 1.5; }
 .request-wizard {
   overflow: hidden;
-  border: 1px solid #eee8f5;
+  border: 1px solid #bb9bf365;
   border-radius: 16px;
-  background: #fff;
-  box-shadow: 0 12px 34px #29204a12;
+  background: #15182f;
+  box-shadow: 0 16px 44px #07081c8c;
 }
-.request-form { border-radius: 15px; }
+.request-form { border: 0; border-radius: 0; background: transparent; }
+.request-form label, .request-form .form-status { color: #dfdaf3; }
+.request-form :is(input, select, textarea) { color: #f4efff; border-color: #a78fe264; background: #0b1025; }
+.request-form :is(input, textarea)::placeholder { color: #a9aac5; }
+.request-page :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #a6e2ff; outline-offset: 3px; }
 .request-stepper {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin: 0;
   padding: 18px 22px;
-  border-bottom: 1px solid #eee8f5;
-  background: #fcfaff;
+  border-bottom: 1px solid #ac96f34d;
+  background: #1b1a39;
   list-style: none;
 }
 .request-stepper li {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #9299aa;
+  color: #c3c3d9;
   font-size: 0.74rem;
   font-weight: 600;
 }
@@ -123,12 +132,12 @@
   height: 25px;
   display: grid;
   place-items: center;
-  border: 1px solid #dfe1e8;
+  border: 1px solid #ae9ceb70;
   border-radius: 50%;
-  background: #fff;
+  background: #12152e;
   font-size: 0.7rem;
 }
-.request-stepper li.active, .request-stepper li.complete { color: var(--purple); }
+.request-stepper li.active, .request-stepper li.complete { color: #e2c7ff; }
 .request-stepper li.active > span, .request-stepper li.complete > span {
   border-color: var(--purple);
   color: #fff;
@@ -136,7 +145,7 @@
 }
 .request-step-content { display: grid; gap: 14px; }
 .request-step-content h2 { margin: -7px 0 3px; font-size: 1.3rem; }
-.step-kicker { margin: 0; color: var(--purple); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
+.step-kicker { margin: 0; color: #d7b4ff; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
 .step-help { margin: -7px 0 0; color: var(--muted); font-size: 0.8rem; line-height: 1.5; }
 .request-actions { display: flex; justify-content: space-between; gap: 12px; }
 .request-actions button:only-child { margin-left: auto; }

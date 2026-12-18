@@ -6,7 +6,7 @@ import PointingGuide from "../common/PointingGuide.jsx";
 
 function ConsultationSection() {
   return (
-    <section className="section consultation-section" id="consultation">
+    <section className="section consultation-section" id="consultation" data-scroll-motion="section">
       <div className="consultation-copy">
         <p className="eyebrow">Your next step</p>
         <h2>Ready to Install AI Systems That Generate Revenue?</h2>

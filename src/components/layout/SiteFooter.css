@@ -1,5 +1,29 @@
-.site-footer { padding: 34px max(8vw, calc((100vw - 1080px) / 2)) 15px; color: #e0e5f1; background: #10182e; }
-.footer-main { display: grid; grid-template-columns: 1.5fr 1fr 0.8fr 1fr; gap: 35px; padding-bottom: 28px; }
+.site-footer {
+  position: relative;
+  z-index: 2;
+  padding: 48px max(5vw, calc((100vw - 1180px) / 2)) 20px;
+  border-top: 1px solid #a68ae952;
+  color: #e0e5f1;
+  background: radial-gradient(ellipse at 85% 0, #252044, transparent 65%), #101328;
+}
+.footer-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-bottom: 28px;
+}
+.footer-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #a497da46;
+  border-radius: 15px;
+  background: linear-gradient(155deg, #24233c, #161a31);
+}
+.footer-card:focus-within {
+  border-color: #c29cff;
+  box-shadow: 0 10px 28px #090a1c80;
+}
+.footer-card a:focus-visible { outline: 2px solid #b3e8ff; outline-offset: 3px; }
 .footer-brand .brand-name { color: #fff; }
 .footer-brand .brand-mark { width: 50px; height: 70px; }
 .footer-main > div:first-child > p { max-width: 245px; color: #aab4ca; font-size: 0.72rem; line-height: 1.6; }
@@ -31,12 +55,32 @@
   object-fit: contain;
 }
 
+@media (hover: hover) {
+  .footer-card:hover {
+    border-color: #c29cff;
+    box-shadow: 0 12px 28px #090a1c80;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .footer-card { transition: transform 220ms ease-out, border-color 220ms ease, box-shadow 220ms ease; }
+  .footer-card:focus-within { transform: translateY(-4px); }
+  @media (hover: hover) {
+    .footer-card:hover { transform: translateY(-4px); }
+    .footer-badge { transition: transform 220ms ease-out; }
+    .footer-card:hover .footer-badge { transform: scale(1.06); }
+  }
+}
+
 @media (max-width: 900px) {
   .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 620px) {
-  .footer-main { grid-template-columns: 1fr 1fr; gap: 24px; }
+  .footer-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .footer-card { padding: 13px; }
+  .footer-brand .brand-mark { width: 32px; height: 48px; flex: 0 0 32px; }
+  .footer-brand .brand-name { min-width: 0; white-space: normal; }
   .footer-bottom { flex-direction: column; }
 }
 

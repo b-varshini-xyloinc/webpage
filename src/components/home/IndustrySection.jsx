@@ -32,6 +32,7 @@ function IndustrySection({ isVisible, sectionRef }) {
       className={`section industry-section${isVisible ? " is-visible" : ""}`}
       id="industries"
       ref={sectionRef}
+      data-scroll-motion="section"
     >
       <div className="section-heading">
         <h2>Industry-Specific AI Solutions</h2>

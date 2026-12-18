@@ -1,16 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { initialHomeRobots } from "../data/siteContent.js";
 import { useSolutions } from "../providers/SolutionsProvider.jsx";
 import { useHomeScrollMotion } from "./useHomeScrollMotion.js";
 import "./HomePage.css";
 import "../components/common/Typography.css";
-import BackgroundRobots from "../components/common/BackgroundRobots.jsx";
 import BenefitsSection from "../components/home/BenefitsSection.jsx";
 import ConsultationSection from "../components/home/ConsultationSection.jsx";
 import ContactSection from "../components/home/ContactSection.jsx";
 import HeroSection from "../components/home/HeroSection.jsx";
 import IndustrySection from "../components/home/IndustrySection.jsx";
 import SolutionsSection from "../components/home/SolutionsSection.jsx";
+import ImmersiveExperience, { useAutomaticExperience } from "../components/experience/ImmersiveExperience.jsx";
 
 function HomePage() {
   const { solutions, solutionsError } = useSolutions();
@@ -25,6 +24,7 @@ function HomePage() {
   const backToTopRef = useRef(null);
   const industrySectionRef = useRef(null);
   const [isIndustryVisible, setIsIndustryVisible] = useState(false);
+  const experience = useAutomaticExperience();
   useHomeScrollMotion(homePageRef, backToTopRef, solutions);
 
   useEffect(() => {
@@ -75,18 +75,20 @@ function HomePage() {
   }
 
   return (
-    <main className="home-page" ref={homePageRef}>
+    <main className="home-page" ref={homePageRef} data-immersive={experience.ready ? "" : undefined}>
+      {experience.canRender && (
+        <ImmersiveExperience
+          pageRef={homePageRef}
+          onReady={experience.onReady}
+          onFailure={experience.onFailure}
+        />
+      )}
       <div className="home-background-depth" aria-hidden="true">
         <span className="background-ring background-ring-top" />
         <span className="background-orb background-orb-top" />
         <span className="background-ring background-ring-middle" />
         <span className="background-orb background-orb-bottom" />
       </div>
-      <BackgroundRobots
-        pageSelector=".home-page"
-        robotClassName="home-background-robot"
-        initialRobots={initialHomeRobots}
-      />
       <HeroSection />
       <BenefitsSection />
       <SolutionsSection solutions={solutions} solutionsError={solutionsError} />

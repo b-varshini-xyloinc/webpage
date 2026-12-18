@@ -1,0 +1,131 @@
+.solution-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  mask-image:
+    linear-gradient(to right, transparent, #000 14%, #000 86%, transparent),
+    linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.solution-photo-frame { position: relative; display: block; width: 100%; height: 100%; }
+.solution-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.solution-photo-motion { position: absolute; display: none; pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .solution-photo[data-playing] {
+    & .solution-photo-frame {
+      animation: solution-photo-reveal 360ms ease-out both, solution-photo-push 2s cubic-bezier(0.2, 0.65, 0.25, 1) both;
+    }
+
+    &[data-scene="analytics"] .solution-photo-motion {
+      inset: 42% 21% 43% 63%;
+      display: flex;
+      align-items: end;
+      justify-content: space-around;
+      gap: 7%;
+      border-bottom: 1px solid #73ffff83;
+    }
+    &[data-scene="analytics"] i {
+      flex: 1;
+      height: 46%;
+      background: linear-gradient(to top, #2479ac88, #5affe5);
+      transform-origin: bottom;
+      animation: solution-photo-data 940ms ease-out both;
+    }
+    &[data-scene="analytics"] i:nth-child(2) { height: 65%; animation-delay: 100ms; }
+    &[data-scene="analytics"] i:nth-child(3) { height: 82%; animation-delay: 200ms; }
+    &[data-scene="analytics"] i:nth-child(4) { height: 100%; animation-delay: 300ms; }
+
+    &[data-scene="social"] .solution-photo-motion {
+      inset: 20% 38% 70% 52%;
+      display: grid;
+      place-items: center;
+      border: 1px solid #e2b1ff9c;
+      border-radius: 999px;
+      color: #fff;
+      background: linear-gradient(130deg, #7746d9, #c74a9f);
+      box-shadow: 0 0 9px #cd70f48c;
+      animation: solution-photo-notification 560ms 180ms cubic-bezier(0.24, 1.35, 0.5, 1) both;
+    }
+    & .solution-photo-check { display: flex; width: 50%; height: 82%; }
+
+    &[data-scene="chat"] .solution-photo-motion {
+      inset: 43% 13% 40% 69%;
+      display: block;
+    }
+    & .solution-photo-typing {
+      display: flex;
+      width: 45%;
+      height: 43%;
+      align-items: center;
+      justify-content: space-evenly;
+      border-radius: 999px;
+      background: #333750;
+      animation: solution-photo-typing-window 1.45s ease both;
+    }
+    & .solution-photo-typing i {
+      width: 12%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #f2e8ff;
+      animation: solution-photo-typing-dot 650ms ease-in-out 2 alternate;
+    }
+    & .solution-photo-typing i:nth-child(2) { animation-delay: 125ms; }
+    & .solution-photo-typing i:nth-child(3) { animation-delay: 250ms; }
+    &[data-scene="chat"] .solution-photo-motion::after {
+      position: absolute;
+      inset: 29% 2% 10% 22%;
+      border-radius: 19% 19% 7% 19%;
+      background:
+        linear-gradient(#decdff, #decdff) 34% 39% / 58% 6% no-repeat,
+        linear-gradient(#d0bbff, #d0bbff) 23% 63% / 44% 6% no-repeat,
+        #6245a3;
+      content: "";
+      animation: solution-photo-reply 380ms 960ms ease-out both;
+    }
+
+    &[data-scene="commerce"] .solution-photo-motion {
+      inset: 41% 33% 27% 33%;
+      display: block;
+      overflow: hidden;
+      border-radius: 6%;
+    }
+    &[data-scene="commerce"] .solution-photo-motion::before {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 10%;
+      background: linear-gradient(transparent, #f19aab 48%, #ffc4cc 52%, transparent);
+      box-shadow: 0 0 8px #ff437a6b;
+      content: "";
+      animation: solution-photo-scan 1.35s 150ms ease-in-out both;
+    }
+  }
+}
+
+@keyframes solution-photo-reveal { from { opacity: 0; } }
+@keyframes solution-photo-push { to { scale: 1.045; } }
+@keyframes solution-photo-data {
+  from { scale: 1 0.18; opacity: 0; }
+  to { scale: 1 1; opacity: 0.9; }
+}
+@keyframes solution-photo-notification {
+  from { opacity: 0; translate: 0 -35%; scale: 0.76; }
+}
+@keyframes solution-photo-typing-window {
+  0%, 6%, 68%, 100% { opacity: 0; }
+  19%, 57% { opacity: 1; }
+}
+@keyframes solution-photo-typing-dot {
+  0%, 70% { opacity: 0.48; }
+  38% { opacity: 1; translate: 0 -28%; }
+}
+@keyframes solution-photo-reply { from { opacity: 0; translate: 0 25%; } }
+@keyframes solution-photo-scan {
+  0% { opacity: 0; translate: 0 -55%; }
+  14%, 78% { opacity: 1; }
+  100% { opacity: 0; translate: 0 930%; }
+}

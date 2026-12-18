@@ -5,17 +5,12 @@ import SiteHeader from "./components/layout/SiteHeader.jsx";
 import RequestPage from "./pages/RequestPage.jsx";
 
 function App() {
-  if (window.location.pathname.replace(/\/+$/, "") === "/request") {
-    return <RequestPage />;
-  }
+  const isRequestPage = window.location.pathname.replace(/\/+$/, "") === "/request";
 
   return (
     <SolutionsProvider>
-      <>
-        <SiteHeader />
-        <HomePage />
-        <SiteFooter />
-      </>
+      {isRequestPage ? <RequestPage /> : <><SiteHeader /><HomePage /></>}
+      <SiteFooter homePath={isRequestPage ? "/" : ""} />
     </SolutionsProvider>
   );
 }

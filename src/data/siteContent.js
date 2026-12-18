@@ -41,14 +41,6 @@ export const initialRequestRobots = [
   { id: 5, top: 82, left: 22, opacity: 0, scale: 0.6, size: 0.8, rotation: 0 }
 ];
 
-export const initialHomeRobots = [
-  ...initialRequestRobots,
-  { id: 6, top: 14, left: 38, opacity: 0, scale: 0.6, size: 0.8, rotation: 0 },
-  { id: 7, top: 44, left: 78, opacity: 0, scale: 0.6, size: 0.8, rotation: 0 },
-  { id: 8, top: 66, left: 16, opacity: 0, scale: 0.6, size: 0.8, rotation: 0 },
-  { id: 9, top: 88, left: 48, opacity: 0, scale: 0.6, size: 0.8, rotation: 0 }
-];
-
 export function industryAnchor(name) {
   return `industry-${name.toLowerCase().replace(/\s+/g, "-")}`;
 }

@@ -115,6 +115,31 @@
   .background-orb { animation: background-orb-float 11s ease-in-out infinite alternate; }
   .background-orb-bottom { animation-delay: -5s; }
 
+  .home-page [data-scroll-motion="section"]::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 48% 36% at var(--section-glow-x, 76%) 42%,
+      #7c54be14,
+      transparent 76%
+    );
+    content: "";
+    opacity: calc(.12 + var(--scroll-progress, 0) * .28);
+    translate: 0 calc((1 - var(--scroll-progress, 0)) * 28px);
+    pointer-events: none;
+  }
+  .home-page .benefits-section { --section-glow-x: 20%; }
+  .home-page .solutions-section { --section-glow-x: 82%; }
+  .home-page .industry-section { --section-glow-x: 24%; }
+  .home-page .consultation-section { --section-glow-x: 76%; }
+  .home-page .contact-section { --section-glow-x: 28%; }
+  .home-page [data-scroll-motion="section"] > * {
+    --section-distance: calc(1 - var(--scroll-progress, 0));
+    opacity: calc(1 - var(--section-distance) * .22);
+    translate: 0 calc(var(--section-distance) * 22px);
+  }
+
   .back-to-top {
     translate: 0 8px;
     transition: opacity 180ms ease, translate 180ms ease;

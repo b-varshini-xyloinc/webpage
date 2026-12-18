@@ -13,7 +13,7 @@ function ContactSection({
   submitContact
 }) {
   return (
-    <section className="section contact-section" id="contact">
+    <section className="section contact-section" id="contact" data-scroll-motion="section">
       <div className="contact-details">
         <p className="eyebrow">Contact us</p>
         <h2>Have a question or want to explore how AI can scale your business?</h2>

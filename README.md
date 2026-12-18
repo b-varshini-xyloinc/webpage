@@ -6,16 +6,25 @@ XYLO4AI is a responsive website for exploring industry-focused AI solutions and 
 
 - Landing page with benefits, solution listings, industry-specific services, consultation details, and contact form.
 - Multi-step demo request form at `/request`.
-- Animated robot watermarks with reduced-motion support.
+- Animated robot watermarks on the demo request page, with reduced-motion support.
 - Lucide icons and XYLO4AI robot artwork across the homepage.
 - API-backed solution list and lead submissions stored in local JSON files.
 
-## Homepage animations
+## Immersive homepage
 
-- The hero robot floats and nods automatically. Floating rings and softly shaded spheres add depth behind the homepage content.
-- In **Industry-Specific AI Solutions**, the robot animation loops when the section is visible, and a cyan pulse expands from its chest. The video pauses when the section leaves view.
-- The decorative pointing guide gestures beside the calls to action while it is in view. It runs automatically and does not receive clicks.
-- Cards and artwork use pointer tilt and scroll effects. Reduced-motion settings keep the robot artwork, pointing guide, and background shapes still.
+The existing site used CSS tilt and scroll reveals, layered mascot images, a prerecorded industry robot loop, and animated backgrounds. The upgrade keeps the original artwork available in the lightweight view and adds one scroll-driven WebGL scene to the homepage.
+
+| Section | 3D experience |
+| --- | --- |
+| Hero | The original XYLO4AI robot floats, nods, lifts both arms, and waves against the page background. |
+| Benefits | The camera pulls back through the particle field while the benefit cards keep their existing tilt. |
+| Solution Stack | Hover or focus a card to animate its original photograph in the side preview. The photo edges blend into the page background. Hover also tilts the card toward the pointer. On touchscreens, use **Preview**. |
+| Industries | The original industry robot video plays in view with an animated cyan chest pulse. |
+| Consultation and contact | The camera settles behind the existing illustration and forms. The demo request route shares the visual palette and keeps its three-step flow. |
+
+Three.js and React Three Fiber render the background. Drei supplies the reflection environment and perspective grid. A GLSL aurora shader blends purple and blue energy; cursor-reactive particles form a connected neural network, with lightweight faceted shapes and holographic rings adding depth. GSAP ScrollTrigger moves the camera through the page, while the shader colors and section glows shift with scroll. The scene stays behind page content and does not intercept pointer input.
+
+The 3D background starts automatically on the homepage. Small screens and reduced-performance devices use fewer particles and a lower pixel ratio; the scene also pauses when the page is not visible. Reduced-motion preferences, data-saving mode, or unavailable WebGL use the lightweight CSS background instead. The industry video pauses when its section leaves view. Both pages include the same footer with hover and keyboard focus effects on its cards.
 
 The robot and guide artwork lives in `public/images/`. The industry robot uses `industry-robot.webm` for playback and `industry-robot.webp` as its poster.
 
@@ -81,6 +90,11 @@ public/
     industry-robot.webm
     industry-robot.webp
     pointing-guide.png
+    solutions/
+      analytics.webp
+      chat.webp
+      commerce.webp
+      social.webp
     xylo-robot.png
 server/
   data/
@@ -103,6 +117,11 @@ src/
       PointingGuide.jsx
       Typography.css
       pointerTilt.js
+    experience/
+      ExperienceCanvas.jsx
+      ImmersiveExperience.css
+      ImmersiveExperience.jsx
+      SceneEnvironment.jsx
     home/
       BenefitsSection.css
       BenefitsSection.jsx
@@ -114,6 +133,8 @@ src/
       HeroSection.jsx
       IndustrySection.css
       IndustrySection.jsx
+      SolutionPhoto.css
+      SolutionPhoto.jsx
       SolutionsSection.css
       SolutionsSection.jsx
     icons/

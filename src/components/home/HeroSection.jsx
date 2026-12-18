@@ -15,16 +15,23 @@ function HeroSection() {
           less workload, faster growth, smarter decisions.
         </p>
         <div className="hero-actions">
-          <a className="button" href="#consultation">Start AI Journey</a>
+          <a className="button button-outline" href="#consultation">Start AI Journey</a>
           <a className="button button-outline" href="#solutions">View Solutions</a>
         </div>
       </div>
 
-      <div className="hero-mascot" aria-hidden="true" {...pointerTilt}>
-        <div className="mascot-shield">
-          <div className="mascot-robot-stage">
-            <img className="mascot-robot-body" src={robotImage} width="853" height="1280" alt="" />
-            <img className="mascot-robot-head" src={robotImage} width="853" height="1280" alt="" />
+      <div className="hero-visual">
+        <div className="hero-mascot" aria-hidden="true" {...pointerTilt}>
+          <div className="mascot-display">
+            <span className="mascot-aura" />
+            <span className="mascot-orbit" />
+            <span className="mascot-spark mascot-spark--one" />
+            <span className="mascot-spark mascot-spark--two" />
+            <div className="mascot-robot-stage">
+              <img className="mascot-robot-body" src={robotImage} width="853" height="1280" alt="" />
+              <img className="mascot-robot-arm mascot-robot-arm-left" src={robotImage} width="853" height="1280" alt="" />
+              <img className="mascot-robot-arm mascot-robot-arm-right" src={robotImage} width="853" height="1280" alt="" />
+            </div>
           </div>
         </div>
       </div>
