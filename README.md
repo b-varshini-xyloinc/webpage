@@ -9,6 +9,12 @@ XYLO4AI is a responsive website for exploring industry-focused AI solutions and 
 - Animated robot watermarks with reduced-motion support.
 - API-backed solution list and lead submissions stored in local JSON files.
 
+## New Features
+
+- Interactive pointer tilt effects
+- Smooth home page scroll animations
+- Enhanced home page interactivity
+
 ## Requirements
 
 - Node.js 18 or later
