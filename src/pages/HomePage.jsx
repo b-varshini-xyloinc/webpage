@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { initialHomeRobots } from "../data/siteContent.js";
 import { useSolutions } from "../providers/SolutionsProvider.jsx";
+import { useHomeScrollMotion } from "./useHomeScrollMotion.js";
 import "./HomePage.css";
 import "../components/common/Typography.css";
 import BackgroundRobots from "../components/common/BackgroundRobots.jsx";
@@ -20,8 +21,11 @@ function HomePage() {
   });
   const [contactStatus, setContactStatus] = useState("");
   const [isSendingContact, setIsSendingContact] = useState(false);
+  const homePageRef = useRef(null);
+  const backToTopRef = useRef(null);
   const industrySectionRef = useRef(null);
   const [isIndustryVisible, setIsIndustryVisible] = useState(false);
+  useHomeScrollMotion(homePageRef, backToTopRef, solutions);
 
   useEffect(() => {
     const section = industrySectionRef.current;
@@ -37,6 +41,12 @@ function HomePage() {
     observer.observe(section);
     return () => observer.disconnect();
   }, []);
+
+  function returnToTop() {
+    homePageRef.current?.querySelector("h1")?.focus({ preventScroll: true });
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "instant" : "smooth" });
+  }
 
   async function submitContact(event) {
     event.preventDefault();
@@ -65,7 +75,7 @@ function HomePage() {
   }
 
   return (
-    <main className="home-page">
+    <main className="home-page" ref={homePageRef}>
       <BackgroundRobots
         pageSelector=".home-page"
         robotClassName="home-background-robot"
@@ -83,6 +93,9 @@ function HomePage() {
         isSendingContact={isSendingContact}
         submitContact={submitContact}
       />
+      <button className="back-to-top" type="button" aria-label="Back to top" ref={backToTopRef} onClick={returnToTop}>
+        <span aria-hidden="true">↑</span>
+      </button>
     </main>
   );
 }

@@ -24,14 +24,16 @@ function ConsultationSection() {
         </div>
         <small>Join 100+ founders who’ve transformed their businesses with AI</small>
       </div>
-      <div className="consultation-art">
-        <img
-          className="consultation-image"
-          src="/images/consultation-phone-scene.svg"
-          alt="Two young founders, a woman and man in casual business clothes, reviewing an AI growth plan on a phone"
-        />
-        <span className="business-speech business-speech-one" aria-hidden="true">Here’s your growth plan</span>
-        <span className="business-speech business-speech-two" aria-hidden="true">Let’s make it happen!</span>
+      <div className="consultation-visual" data-scroll-motion="panel">
+        <div className="consultation-art">
+          <img
+            className="consultation-image"
+            src="/images/consultation-phone-scene.svg"
+            alt="Two young founders, a woman and man in casual business clothes, reviewing an AI growth plan on a phone"
+          />
+          <span className="business-speech business-speech-one" aria-hidden="true">Here’s your growth plan</span>
+          <span className="business-speech business-speech-two" aria-hidden="true">Let’s make it happen!</span>
+        </div>
       </div>
     </section>
   );

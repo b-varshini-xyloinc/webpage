@@ -1,20 +1,16 @@
 .benefits-section { background: transparent; }
 .benefit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .benefit-card {
+  display: grid;
+  perspective: 650px;
+}
+.benefit-card-surface {
   padding: 22px 18px;
   border: 1px solid #eadcf8;
   border-radius: 13px;
   background: #fff;
-  box-shadow: 0 4px 10px #171e3210;
+  box-shadow: 0 3px 0 #e8d8f7, 0 7px 13px #431b6420;
   text-align: center;
-  transition: transform 260ms ease, border-color 260ms ease, box-shadow 260ms ease, background 260ms ease, color 260ms ease;
-}
-.benefit-card:hover {
-  border-color: transparent;
-  color: #fff;
-  background: linear-gradient(135deg, var(--purple), var(--pink));
-  box-shadow: 0 12px 26px #7540aa35;
-  transform: translateY(-5px);
 }
 .benefit-icon {
   width: 42px;
@@ -27,10 +23,33 @@
   background: #fbf7ff;
 }
 .benefit-icon svg { width: 23px; height: 23px; }
-.benefit-card:hover .benefit-icon { color: #fff; background: #ffffff2b; }
 .benefit-card h3 { margin: 0 0 8px; font-size: 0.95rem; }
 .benefit-card p { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.55; }
-.benefit-card:hover p { color: #fff; }
+
+@media (hover: hover) {
+  .benefit-card:hover .benefit-card-surface {
+    border-color: transparent;
+    color: #fff;
+    background: linear-gradient(135deg, #6524c4, #a11c76);
+    box-shadow: 0 4px 0 #6e2aab, 0 15px 26px #7540aa45;
+  }
+  .benefit-card:hover .benefit-icon { color: #fff; background: #ffffff2b; }
+  .benefit-card:hover p { color: #fff; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .benefit-card-surface {
+    transform-style: preserve-3d;
+    transition: transform 220ms ease-out, box-shadow 220ms ease-out;
+  }
+  .benefit-card:hover .benefit-card-surface {
+    background:
+      radial-gradient(circle at var(--light-x, 50%) var(--light-y, 50%), #ffffff20, transparent 60%),
+      linear-gradient(135deg, #6524c4, #a11c76);
+    transform: translateY(-4px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+  .benefit-card:hover .benefit-icon { transform: translateZ(22px); }
+}
 
 @media (max-width: 900px) {
   .benefit-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -38,8 +57,4 @@
 
 @media (max-width: 620px) {
   .benefit-grid { grid-template-columns: 1fr; gap: 24px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .benefit-card { transition: none; }
 }

@@ -14,26 +14,28 @@ function IndustrySection({ isVisible, sectionRef }) {
         <p>Vertical solutions tailored to your industry’s unique challenges.</p>
       </div>
       <div className="industry-content">
-        <div className="industry-art" aria-hidden="true">
-          <div className="industry-robot">
-            <span className="industry-robot-antenna" />
-            <div className="industry-robot-head">
-              <span />
-              <span />
+        <div data-scroll-motion="panel" aria-hidden="true">
+          <div className="industry-art">
+            <div className="industry-robot">
+              <span className="industry-robot-antenna" />
+              <div className="industry-robot-head">
+                <span />
+                <span />
+              </div>
+              <span className="industry-robot-neck" />
+              <div className="industry-robot-body"><span>✦</span></div>
+              <span className="industry-robot-arm left" />
+              <span className="industry-robot-arm right" />
             </div>
-            <span className="industry-robot-neck" />
-            <div className="industry-robot-body"><span>✦</span></div>
-            <span className="industry-robot-arm left" />
-            <span className="industry-robot-arm right" />
+            <span className="network-node node-one">Sales</span>
+            <span className="network-node node-two">Data</span>
+            <span className="network-node node-three">Support</span>
+            <span className="network-node node-four">Automation</span>
+            <span className="network-line line-one" />
+            <span className="network-line line-two" />
+            <span className="network-line line-three" />
+            <span className="network-line line-four" />
           </div>
-          <span className="network-node node-one">Sales</span>
-          <span className="network-node node-two">Data</span>
-          <span className="network-node node-three">Support</span>
-          <span className="network-node node-four">Automation</span>
-          <span className="network-line line-one" />
-          <span className="network-line line-two" />
-          <span className="network-line line-three" />
-          <span className="network-line line-four" />
         </div>
         <div className="industry-list" aria-label="AI solution industry tree">
           <div className="industry-root">

@@ -12,16 +12,18 @@ function SolutionsSection({ solutions, solutionsError }) {
         {solutionsError && <p className="notice error" role="alert">{solutionsError}</p>}
         {!solutionsError && solutions.length === 0 && <p className="notice">Loading solutions…</p>}
         {solutions.map((solution, index) => (
-          <article className="solution-row" id={`solution-${solution.id}`} key={solution.id}>
-            <span className={`solution-icon solution-icon-${index % 4}`} aria-hidden="true">
-              <SolutionIcon index={index} />
-            </span>
-            <div className="solution-copy">
-              <h3>{solution.name}</h3>
-              <p>{solution.description}</p>
-              <a href="#consultation">View Demo →</a>
+          <article className="solution-entry" data-scroll-motion="card" id={`solution-${solution.id}`} key={solution.id}>
+            <div className="solution-row scroll-card-surface">
+              <span className={`solution-icon solution-icon-${index % 4}`} aria-hidden="true">
+                <SolutionIcon index={index} />
+              </span>
+              <div className="solution-copy">
+                <h3>{solution.name}</h3>
+                <p>{solution.description}</p>
+                <a href="#consultation">View Demo →</a>
+              </div>
+              <SolutionArtwork index={index} />
             </div>
-            <SolutionArtwork index={index} />
           </article>
         ))}
       </div>

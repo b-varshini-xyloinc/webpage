@@ -11,6 +11,7 @@
 .consultation-copy ul { display: grid; gap: 10px; padding: 0; margin: 20px 0; list-style: none; color: #56617a; font-size: 0.8rem; }
 .consultation-copy li::before { content: "✓"; margin-right: 9px; color: var(--purple); font-weight: 800; }
 .consultation-copy > small { display: block; margin-top: 14px; color: var(--muted); font-size: 0.68rem; }
+.consultation-visual { min-width: 0; }
 .consultation-art {
   position: relative;
   isolation: isolate;
@@ -22,7 +23,7 @@
   aspect-ratio: 16 / 9;
   border-radius: 18px;
   background: #fff;
-  animation: consultation-float 5s ease-in-out infinite;
+  box-shadow: 0 4px 0 #c9a6e9, 0 15px 30px #552d8233;
 }
 .consultation-image {
   position: absolute;
@@ -70,11 +71,14 @@
   0%, 8%, 55%, 100% { opacity: 0; transform: translateY(7px) scale(0.94); }
   13%, 47% { opacity: 1; transform: translateY(0) scale(1); }
 }
-@keyframes consultation-float {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  25% { transform: translate3d(-4px, -5px, 0); }
-  50% { transform: translate3d(0, -8px, 0); }
-  75% { transform: translate3d(4px, -3px, 0); }
+@media (prefers-reduced-motion: no-preference) {
+  .consultation-art {
+    --panel-distance: calc(1 - var(--scroll-progress, 1));
+    transform: perspective(900px)
+      translate3d(0, calc(var(--panel-distance) * 32px), calc(var(--panel-distance) * -54px))
+      rotateX(calc(var(--panel-distance) * 15deg))
+      rotateY(calc(var(--panel-distance) * 23deg));
+  }
 }
 
 @media (max-width: 1100px) {
@@ -112,6 +116,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .consultation-art { animation: none; }
   .business-speech { opacity: 1; transform: none; animation: none; }
 }

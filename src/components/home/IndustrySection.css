@@ -31,10 +31,6 @@
   0%, 100% { transform: translate(-50%, -50%); }
   50% { transform: translate(-50%, calc(-50% - 10px)); }
 }
-@keyframes industry-art-enter {
-  from { opacity: 0; transform: translateY(18px) scale(0.96); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
 .industry-robot-head {
   position: absolute;
   z-index: 2;
@@ -176,10 +172,38 @@
 .node-three { bottom: 17%; left: 12%; }
 .node-four { right: 10%; bottom: 17%; }
 .network-line { position: absolute; top: 50%; left: 50%; width: 37%; height: 1px; background: #62caff80; transform-origin: left center; }
+.network-line::after {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, transparent 47%, #8ceaff 49%, #fff 51%, transparent 54%);
+  background-size: 220% 100%;
+  background-position: 100% center;
+  content: "";
+}
 .line-one { transform: rotate(218deg); }
 .line-two { transform: rotate(324deg); }
 .line-three { transform: rotate(143deg); }
 .line-four { transform: rotate(36deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .industry-art {
+    --panel-distance: calc(1 - var(--scroll-progress, 1));
+    transform: perspective(800px)
+      translate3d(0, calc(var(--panel-distance) * 32px), calc(var(--panel-distance) * -48px))
+      rotateX(calc(var(--panel-distance) * 18deg))
+      rotateY(calc(var(--panel-distance) * -22deg));
+  }
+  .industry-section.is-visible .network-line::after { animation: network-signal 2.6s linear infinite; }
+  .industry-section.is-visible .line-two::after { animation-delay: -650ms; }
+  .industry-section.is-visible .line-three::after { animation-delay: -1300ms; }
+  .industry-section.is-visible .line-four::after { animation-delay: -1950ms; }
+}
+@keyframes network-signal {
+  0% { background-position: 100% center; }
+  72%, 100% { background-position: 0% center; }
+}
 .industry-list {
   position: relative;
   display: grid;
@@ -254,7 +278,6 @@
 .industry-section.is-visible .industry-robot { animation: industry-robot-float 4s ease-in-out infinite; }
 .industry-section.is-visible .industry-robot-head { animation: industry-head-turn 4s ease-in-out infinite; }
 .industry-section.is-visible .industry-robot-arm.left { animation: industry-arm-wave 3.8s ease-in-out infinite; }
-.industry-section.is-visible .industry-art { animation: industry-art-enter 700ms ease-out both; }
 .industry-section.is-visible .industry-list::before { animation: industry-spine-grow 650ms ease-out both; }
 .industry-section.is-visible .industry-item:nth-child(even) { animation: industry-enter-from-left 680ms ease-out both; }
 .industry-section.is-visible .industry-item:nth-child(odd) { animation: industry-enter-from-right 680ms ease-out both; }
@@ -337,7 +360,6 @@
   .industry-section.is-visible .industry-robot,
   .industry-section.is-visible .industry-robot-head,
   .industry-section.is-visible .industry-robot-arm,
-  .industry-section.is-visible .industry-art,
   .industry-section.is-visible .industry-list::before,
   .industry-section.is-visible .industry-item:nth-child(even),
   .industry-section.is-visible .industry-item:nth-child(odd),
