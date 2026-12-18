@@ -7,13 +7,17 @@ XYLO4AI is a responsive website for exploring industry-focused AI solutions and 
 - Landing page with benefits, solution listings, industry-specific services, consultation details, and contact form.
 - Multi-step demo request form at `/request`.
 - Animated robot watermarks with reduced-motion support.
+- Lucide icons and XYLO4AI robot artwork across the homepage.
 - API-backed solution list and lead submissions stored in local JSON files.
 
-## New Features
+## Homepage animations
 
-- Interactive pointer tilt effects
-- Smooth home page scroll animations
-- Enhanced home page interactivity
+- The hero robot floats and nods automatically. Floating rings and softly shaded spheres add depth behind the homepage content.
+- In **Industry-Specific AI Solutions**, the robot animation loops when the section is visible, and a cyan pulse expands from its chest. The video pauses when the section leaves view.
+- The decorative pointing guide gestures beside the calls to action while it is in view. It runs automatically and does not receive clicks.
+- Cards and artwork use pointer tilt and scroll effects. Reduced-motion settings keep the robot artwork, pointing guide, and background shapes still.
+
+The robot and guide artwork lives in `public/images/`. The industry robot uses `industry-robot.webm` for playback and `industry-robot.webp` as its poster.
 
 ## Requirements
 
@@ -74,6 +78,10 @@ public/
     consultation-phone-scene.svg
     footer-ai-badge.png
     footer-support-badge.png
+    industry-robot.webm
+    industry-robot.webp
+    pointing-guide.png
+    xylo-robot.png
 server/
   data/
     leads.json
@@ -91,7 +99,10 @@ src/
       BrandIcon.jsx
       Button.css
       FormControls.css
+      PointingGuide.css
+      PointingGuide.jsx
       Typography.css
+      pointerTilt.js
     home/
       BenefitsSection.css
       BenefitsSection.jsx
@@ -119,6 +130,7 @@ src/
     HomePage.jsx
     RequestPage.css
     RequestPage.jsx
+    useHomeScrollMotion.js
   providers/
     SolutionsProvider.jsx
 ```

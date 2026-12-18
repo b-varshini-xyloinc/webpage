@@ -1,3 +1,4 @@
+import { Mail, Phone } from "lucide-react";
 import "./ContactSection.css";
 import "../common/Button.css";
 import "../common/FormControls.css";
@@ -17,9 +18,9 @@ function ContactSection({
         <p className="eyebrow">Contact us</p>
         <h2>Have a question or want to explore how AI can scale your business?</h2>
         <p>Reach out to us directly — we’d love to talk.</p>
-        <a href="mailto:xylo4ai@xyloinc.com">✉ &nbsp; xylo4ai@xyloinc.com</a>
-        <a href="tel:+919731756466">☎ &nbsp; +91 97311 75646</a>
-        <a href="tel:+12313214115">☎ &nbsp; +1 (223) 312-1415</a>
+        <a href="mailto:xylo4ai@xyloinc.com"><Mail aria-hidden="true" /> xylo4ai@xyloinc.com</a>
+        <a href="tel:+919731756466"><Phone aria-hidden="true" /> +91 97311 75646</a>
+        <a href="tel:+12313214115"><Phone aria-hidden="true" /> +1 (223) 312-1415</a>
         <small>We usually respond within 24 hours.</small>
       </div>
       <form className="contact-form" onSubmit={submitContact}>

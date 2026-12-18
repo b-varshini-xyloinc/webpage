@@ -4,6 +4,56 @@
   overflow: hidden;
 }
 .home-page > section { position: relative; z-index: 1; }
+
+.home-background-depth {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.background-ring,
+.background-orb {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.background-ring {
+  width: clamp(130px, 20vw, 300px);
+  border: 3px solid #fff8;
+  border-right-color: #9865df50;
+  border-bottom-color: #9865df50;
+  box-shadow: 0 12px 28px #7748be25, inset 0 8px 16px #fff4;
+  transform: perspective(620px) rotateX(57deg) rotateY(-13deg) rotateZ(var(--ring-angle));
+}
+.background-ring::before {
+  position: absolute;
+  inset: 13%;
+  border: 1px solid #9964df55;
+  border-radius: inherit;
+  content: "";
+}
+.background-ring::after {
+  position: absolute;
+  top: 13%;
+  left: 13%;
+  width: 10px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 13px 5px #dba8ff;
+  content: "";
+}
+.background-ring-top { top: 72px; right: -42px; --ring-angle: -28deg; }
+.background-ring-middle { top: 43%; left: -52px; --ring-angle: 35deg; }
+.background-orb {
+  width: clamp(65px, 11vw, 155px);
+  background: radial-gradient(circle at 30% 24%, #fff9 0%, #f9dcff85 22%, #b477e855 59%, #7749b742 82%);
+  box-shadow: inset -10px -14px 22px #874dbc26, 7px 20px 30px #66399118;
+}
+.background-orb-top { top: 17%; left: 2%; }
+.background-orb-bottom { top: 77%; right: 0; }
+
 .section {
   padding: 64px max(8vw, calc((100vw - 1080px) / 2));
   scroll-margin-top: 74px;
@@ -60,6 +110,11 @@
 .back-to-top:focus-visible { outline: 2px solid #592196; outline-offset: 4px; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .background-ring { animation: background-ring-float 14s ease-in-out infinite alternate; }
+  .background-ring-middle { animation-delay: -8s; }
+  .background-orb { animation: background-orb-float 11s ease-in-out infinite alternate; }
+  .background-orb-bottom { animation-delay: -5s; }
+
   .back-to-top {
     translate: 0 8px;
     transition: opacity 180ms ease, translate 180ms ease;
@@ -74,6 +129,16 @@
   }
 }
 
+@keyframes background-ring-float {
+  to { transform: perspective(620px) translate3d(12px, -26px, 32px) rotateX(68deg) rotateY(13deg) rotateZ(calc(var(--ring-angle) + 80deg)); }
+}
+@keyframes background-orb-float {
+  to { transform: perspective(620px) translate3d(15px, -28px, 35px); }
+}
+
 @media (max-width: 620px) {
   .section { padding: 48px 7vw; }
+  .home-background-depth { opacity: 0.55; }
+  .background-ring-top { right: -58px; }
+  .background-orb-top { left: -24px; }
 }

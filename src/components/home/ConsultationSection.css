@@ -9,7 +9,8 @@
 .consultation-section { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 55px; }
 .consultation-copy > p:not(.eyebrow) { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
 .consultation-copy ul { display: grid; gap: 10px; padding: 0; margin: 20px 0; list-style: none; color: #56617a; font-size: 0.8rem; }
-.consultation-copy li::before { content: "✓"; margin-right: 9px; color: var(--purple); font-weight: 800; }
+.consultation-copy li { display: flex; align-items: center; gap: 10px; }
+.consultation-copy li svg { width: 18px; height: 18px; flex: 0 0 auto; color: #a100ff; }
 .consultation-copy > small { display: block; margin-top: 14px; color: var(--muted); font-size: 0.68rem; }
 .consultation-visual { min-width: 0; }
 .consultation-art {

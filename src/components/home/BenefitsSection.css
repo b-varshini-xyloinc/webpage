@@ -13,16 +13,17 @@
   text-align: center;
 }
 .benefit-icon {
-  width: 42px;
-  height: 42px;
+  width: 64px;
+  height: 64px;
   margin: 0 auto 12px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  color: var(--purple);
-  background: #fbf7ff;
+  border-radius: 16px;
+  color: #a100ff;
+  background: #fff;
+  box-shadow: 0 7px 12px #0002;
 }
-.benefit-icon svg { width: 23px; height: 23px; }
+.benefit-icon svg { width: 28px; height: 28px; }
 .benefit-card h3 { margin: 0 0 8px; font-size: 0.95rem; }
 .benefit-card p { margin: 0; color: var(--muted); font-size: 0.75rem; line-height: 1.55; }
 

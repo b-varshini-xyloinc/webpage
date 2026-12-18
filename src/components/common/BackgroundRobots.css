@@ -19,10 +19,9 @@
   background: transparent;
   box-shadow: none;
 }
-.request-background-robot .brand-mark svg, .home-background-robot .brand-mark svg {
+.request-background-robot .brand-mark img, .home-background-robot .brand-mark img {
   width: 70%;
   height: 70%;
-  stroke-width: 1.1;
 }
 
 @media (max-width: 620px) {

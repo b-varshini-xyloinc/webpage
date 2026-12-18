@@ -15,6 +15,7 @@
 .contact-details > a {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
   min-height: 36px;
   padding: 8px 13px;
   border: 1px solid #ffffff55;
@@ -24,6 +25,7 @@
   font-size: 0.75rem;
   transition: transform 160ms ease, background 160ms ease;
 }
+.contact-details > a svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .contact-details > a:hover { transform: translateY(-2px); background: #ffffff25; }
 .contact-details small { font-size: 0.75rem; }
 .contact-details small { margin-top: 6px; color: #edd9ff; }

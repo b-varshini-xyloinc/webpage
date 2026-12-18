@@ -1,84 +1,42 @@
+import {
+  Building2,
+  ChartColumn,
+  DollarSign,
+  Factory,
+  GraduationCap,
+  Heart,
+  MessageSquare,
+  Share2,
+  ShoppingCart,
+  Target,
+  TrendingUp,
+  Users,
+  Zap
+} from "lucide-react";
+
+const benefitIcons = {
+  sales: TrendingUp,
+  automation: Zap,
+  growth: Target,
+  insights: Users
+};
+
+const solutionIcons = [ChartColumn, Share2, MessageSquare, ShoppingCart];
+const industryIcons = [Building2, GraduationCap, ShoppingCart, Factory, DollarSign, Heart];
+
 export function BenefitIcon({ name }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      {name === "sales" && (
-        <>
-          <path d="M4 19h16M6 16l4-4 3 2 5-7" />
-          <path d="M14 7h4v4" />
-        </>
-      )}
-      {name === "automation" && <path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z" />}
-      {name === "growth" && (
-        <>
-          <circle cx="12" cy="12" r="8.5" />
-          <circle cx="12" cy="12" r="4.5" />
-          <circle cx="12" cy="12" r="1" />
-        </>
-      )}
-      {name === "insights" && (
-        <>
-          <circle cx="9" cy="8" r="3" />
-          <path d="M3.5 20v-1.5a5.5 5.5 0 0 1 11 0V20M16 5.5a3 3 0 0 1 0 5.8M17 14a4 4 0 0 1 3.5 4v2" />
-        </>
-      )}
-    </svg>
-  );
+  const Icon = benefitIcons[name];
+  return Icon ? <Icon aria-hidden="true" /> : null;
 }
 
 export function SolutionIcon({ index }) {
-  const type = index % 4;
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {type === 0 && (
-        <>
-          <rect x="4" y="4" width="16" height="16" rx="2" />
-          <path d="M8 16v-3m4 3V9m4 7v-5" />
-        </>
-      )}
-      {type === 1 && <path d="M4 17 10 11l4 3 6-8M14 6h6v6" />}
-      {type === 2 && (
-        <>
-          <path d="M4 5h16v11H9l-5 4V5Z" />
-          <path d="M8 9h8m-8 4h5" />
-        </>
-      )}
-      {type === 3 && (
-        <>
-          <path d="M4 8h16l-1.5 12h-13L4 8Z" />
-          <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-        </>
-      )}
-    </svg>
-  );
+  const Icon = solutionIcons[index % solutionIcons.length];
+  return <Icon aria-hidden="true" />;
 }
 
 export function IndustryIcon({ index }) {
-  const type = index % 6;
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      {type === 0 && <path d="m3 11 9-7 9 7M5 10v10h14V10m-9 10v-6h4v6" />}
-      {type === 1 && (
-        <>
-          <path d="m3 8 9-4 9 4-9 4-9-4Z" />
-          <path d="M7 10v5c3 2 7 2 10 0v-5m4-2v6" />
-        </>
-      )}
-      {type === 2 && (
-        <>
-          <path d="M4 8h16l-1.5 12h-13L4 8Z" />
-          <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-        </>
-      )}
-      {type === 3 && <path d="M3 20V9l6 4V9l6 4V5h6v15H3Zm12-10h2m-2 4h2m-8 2h2" />}
-      {type === 4 && (
-        <>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M15 8.5c-.7-.7-1.7-1-3-1-1.7 0-3 .8-3 2s1.3 2 3 2 3 .8 3 2-1.3 2-3 2c-1.2 0-2.3-.4-3-1.1M12 6v12" />
-        </>
-      )}
-      {type === 5 && <path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7V3Z" />}
-    </svg>
-  );
+  const Icon = industryIcons[index % industryIcons.length];
+  return <Icon aria-hidden="true" />;
 }
 
 export function SolutionArtwork({ index }) {

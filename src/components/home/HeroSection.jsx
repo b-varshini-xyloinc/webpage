@@ -2,6 +2,7 @@ import "./HeroSection.css";
 import "../common/Button.css";
 import "../common/Typography.css";
 import { pointerTilt } from "../common/pointerTilt.js";
+import { robotImage } from "../common/BrandIcon.jsx";
 
 function HeroSection() {
   return (
@@ -22,30 +23,9 @@ function HeroSection() {
       <div className="hero-mascot" aria-hidden="true" {...pointerTilt}>
         <div className="mascot-shield">
           <div className="mascot-robot-stage">
-            <div className="mascot-orbit orbit-outer"><span className="orbit-trail" /></div>
-            <div className="mascot-orbit orbit-inner"><span className="orbit-trail" /></div>
-            <div className="robot">
-              <span className="robot-antenna" />
-              <div className="robot-head">
-                <div className="robot-face">
-                  <span />
-                  <span />
-                </div>
-              </div>
-              <span className="robot-neck" />
-              <span className="robot-arm robot-arm-left" />
-              <span className="robot-arm robot-arm-right" />
-              <div className="robot-body">
-                <span className="robot-chest-mark">✦</span>
-                <span className="robot-panel panel-left" />
-                <span className="robot-panel panel-right" />
-              </div>
-              <span className="robot-leg robot-leg-left" />
-              <span className="robot-leg robot-leg-right" />
-            </div>
+            <img className="mascot-robot-body" src={robotImage} width="853" height="1280" alt="" />
+            <img className="mascot-robot-head" src={robotImage} width="853" height="1280" alt="" />
           </div>
-          <span className="mascot-light light-one" />
-          <span className="mascot-light light-two" />
         </div>
       </div>
 

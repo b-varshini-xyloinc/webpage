@@ -76,6 +76,12 @@ function HomePage() {
 
   return (
     <main className="home-page" ref={homePageRef}>
+      <div className="home-background-depth" aria-hidden="true">
+        <span className="background-ring background-ring-top" />
+        <span className="background-orb background-orb-top" />
+        <span className="background-ring background-ring-middle" />
+        <span className="background-orb background-orb-bottom" />
+      </div>
       <BackgroundRobots
         pageSelector=".home-page"
         robotClassName="home-background-robot"

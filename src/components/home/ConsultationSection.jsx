@@ -1,3 +1,4 @@
+import { CircleCheckBig } from "lucide-react";
 import "./ConsultationSection.css";
 import "../common/Button.css";
 import "../common/Typography.css";
@@ -11,10 +12,10 @@ function ConsultationSection() {
         <h2>Ready to Install AI Systems That Generate Revenue?</h2>
         <p>Most companies sell tools. XYLO4AI builds systems that drive real business outcomes.</p>
         <ul>
-          <li>Free initial consultation</li>
-          <li>Custom AI strategy for your business</li>
-          <li>ROI analysis and timeline</li>
-          <li>No commitment required</li>
+          <li><CircleCheckBig aria-hidden="true" /> Free initial consultation</li>
+          <li><CircleCheckBig aria-hidden="true" /> Custom AI strategy for your business</li>
+          <li><CircleCheckBig aria-hidden="true" /> ROI analysis and timeline</li>
+          <li><CircleCheckBig aria-hidden="true" /> No commitment required</li>
         </ul>
         <div className="guided-action">
           <a className="button demo-button" href="/request">
