@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { industries, requestSteps } from "../data/siteContent.js";
 import "./RequestPage.css";
 import BackgroundRobots from "../components/common/BackgroundRobots.jsx";
 import BrandIcon from "../components/common/BrandIcon.jsx";
+import ImmersiveExperience, { useAutomaticExperience } from "../components/experience/ImmersiveExperience.jsx";
 import "../components/common/Button.css";
 import "../components/common/FormControls.css";
 import "../components/common/Typography.css";
 
 function RequestPage() {
+  const pageRef = useRef(null);
+  const experience = useAutomaticExperience();
   const [problem, setProblem] = useState({
     name: "",
     email: "",
@@ -60,7 +63,14 @@ function RequestPage() {
   }
 
   return (
-    <main className="request-page">
+    <main className="request-page" ref={pageRef} data-immersive={experience.ready ? "" : undefined}>
+      {experience.canRender && (
+        <ImmersiveExperience
+          pageRef={pageRef}
+          onReady={experience.onReady}
+          onFailure={experience.onFailure}
+        />
+      )}
       <BackgroundRobots pageSelector=".request-page" robotClassName="request-background-robot" />
       <header className="request-header">
         <a className="brand" href="/" aria-label="XYLO4AI home">

@@ -16,7 +16,7 @@
   pointer-events: none;
   opacity: 0;
 }
-.home-page[data-immersive] .immersive-canvas { opacity: 1; }
+:is(.home-page, .request-page)[data-immersive] .immersive-canvas { opacity: 1; }
 .home-page .home-background-depth { opacity: 0.25; }
 .home-page[data-immersive] .home-background-depth { opacity: 0.09; }
 .home-page > section { isolation: isolate; }

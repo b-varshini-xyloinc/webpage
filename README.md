@@ -12,7 +12,7 @@ XYLO4AI is a responsive website for exploring industry-focused AI solutions and 
 
 ## Immersive homepage
 
-The existing site used CSS tilt and scroll reveals, layered mascot images, a prerecorded industry robot loop, and animated backgrounds. The upgrade keeps the original artwork available in the lightweight view and adds one scroll-driven WebGL scene to the homepage.
+The existing site used CSS tilt and scroll reveals, layered mascot images, a prerecorded industry robot loop, and animated backgrounds. The upgrade keeps the original artwork available in the lightweight view and reuses one scroll-driven WebGL scene on the homepage and demo request page.
 
 | Section | 3D experience |
 | --- | --- |
@@ -20,11 +20,11 @@ The existing site used CSS tilt and scroll reveals, layered mascot images, a pre
 | Benefits | The camera pulls back through the particle field while the benefit cards keep their existing tilt. |
 | Solution Stack | Hover or focus a card to animate its original photograph in the side preview. The photo edges blend into the page background. Hover also tilts the card toward the pointer. On touchscreens, use **Preview**. |
 | Industries | The original industry robot video plays in view with an animated cyan chest pulse. |
-| Consultation and contact | The camera settles behind the existing illustration and forms. The demo request route shares the visual palette and keeps its three-step flow. |
+| Consultation and contact | The camera settles behind the existing illustration and forms. The demo request route uses the same scene behind its three-step form. |
 
 Three.js and React Three Fiber render the background. Drei supplies the reflection environment and perspective grid. A GLSL aurora shader blends purple and blue energy; cursor-reactive particles form a connected neural network, with lightweight faceted shapes and holographic rings adding depth. GSAP ScrollTrigger moves the camera through the page, while the shader colors and section glows shift with scroll. The scene stays behind page content and does not intercept pointer input.
 
-The 3D background starts automatically on the homepage. Small screens and reduced-performance devices use fewer particles and a lower pixel ratio; the scene also pauses when the page is not visible. Reduced-motion preferences, data-saving mode, or unavailable WebGL use the lightweight CSS background instead. The industry video pauses when its section leaves view. Both pages include the same footer with hover and keyboard focus effects on its cards.
+The 3D background starts automatically on the homepage and demo request page. Small screens and reduced-performance devices use fewer particles and a lower pixel ratio; the scene also pauses when the page is not visible. Reduced-motion preferences, data-saving mode, or unavailable WebGL use the lightweight CSS background instead. The industry video pauses when its section leaves view. Both pages include the same footer with hover and keyboard focus effects on its cards.
 
 The robot and guide artwork lives in `public/images/`. The industry robot uses `industry-robot.webm` for playback and `industry-robot.webp` as its poster.
 
