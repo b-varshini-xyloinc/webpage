@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import pointingGuideImage from "./pointing-guide.png?inline";
 import "./PointingGuide.css";
+
+const pointingGuideImage = `${import.meta.env.BASE_URL}images/pointing-guide.png`;
 
 function PointingGuide() {
   const guideRef = useRef(null);
