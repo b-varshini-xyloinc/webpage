@@ -6,7 +6,7 @@
   min-height: 100vh;
   padding: 0 max(6vw, calc((100vw - 1120px) / 2)) 70px;
   color: #f3f2ff;
-  background: radial-gradient(ellipse at 16% 10%, #2b1b4d, transparent 57%), #0b0d20;
+  background: radial-gradient(ellipse at 16% 10%, #2b1b4dc2, transparent 57%), #0b0d20d9;
 }
 .request-page::before {
   position: absolute;

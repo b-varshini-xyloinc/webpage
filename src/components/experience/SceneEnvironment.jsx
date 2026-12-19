@@ -28,8 +28,14 @@ const atmosphereFragment = `
     vec3 tint = mix(vec3(0.27, 0.09, 0.45), vec3(0.02, 0.24, 0.46), shift);
     float edge = exp(-dot(p * vec2(0.65, 0.95), p * vec2(0.65, 0.95)));
     float veil = exp(-abs(p.y + 0.52 - p.x * 0.23 + 0.11 * sin(p.x * 3.2 + t)) * 9.0);
+    vec2 pointerUv = uPointer * 0.5 + 0.5;
+    vec2 pointerDelta = (vUv - pointerUv) * vec2(1.0, 0.72);
+    float cursorGlow = exp(-dot(pointerDelta, pointerDelta) * 34.0);
+    float scan = exp(-abs(fract(uTime * 0.025) - vUv.y) * 150.0);
     vec3 light = tint * (vapor * 0.11 + pool * 0.27) + vec3(0.016, 0.035, 0.095) * ray;
     light += mix(vec3(0.12, 0.04, 0.21), vec3(0.021, 0.12, 0.18), shift) * veil * 0.38;
+    light += vec3(0.08, 0.24, 0.4) * cursorGlow * 0.46;
+    light += vec3(0.06, 0.16, 0.3) * scan * 0.12;
     gl_FragColor = vec4(vec3(0.005, 0.007, 0.02) + light * edge, 1.0);
     #include <colorspace_fragment>
   }
@@ -300,7 +306,18 @@ export function SceneEnvironment({ motion, compact }) {
       </instancedMesh>
       <instancedMesh ref={facets} args={[undefined, undefined, facetCount]} frustumCulled={false}>
         <icosahedronGeometry args={[0.5, 0]} />
-        <meshStandardMaterial color="#a6a0ff" emissive="#24215c" emissiveIntensity={0.7} metalness={0.68} roughness={0.32} transparent opacity={0.22} depthWrite={false} />
+        <meshPhysicalMaterial
+          color="#a6a0ff"
+          emissive="#24215c"
+          emissiveIntensity={0.9}
+          metalness={0.42}
+          roughness={0.2}
+          clearcoat={1}
+          clearcoatRoughness={0.16}
+          transparent
+          opacity={0.3}
+          depthWrite={false}
+        />
       </instancedMesh>
       <group ref={hologram}>
         <mesh>

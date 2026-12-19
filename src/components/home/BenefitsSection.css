@@ -8,11 +8,18 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  transform-style: preserve-3d;
   padding: 22px 18px;
-  border: 1px solid #eadcf8;
+  border: 1px solid #c9b3ed;
   border-radius: 13px;
-  background: #fff;
-  box-shadow: 0 3px 0 #e8d8f7, 0 7px 13px #431b6420;
+  background:
+    linear-gradient(145deg, #ffffff12, transparent 42%),
+    linear-gradient(145deg, #24284b, #10162c 72%);
+  box-shadow:
+    0 1px 0 #ffffff35 inset,
+    0 -2px 0 #080b1b inset,
+    0 4px 0 #17152f,
+    0 12px 22px #090b1c42;
   text-align: center;
   will-change: transform, box-shadow;
 }
@@ -43,36 +50,263 @@
   opacity: 0.7;
   transition: transform 320ms ease, opacity 220ms ease;
 }
-.benefit-card--sales .benefit-icon::before,
-.benefit-card--automation .benefit-icon::before,
-.benefit-card--growth .benefit-icon::before,
-.benefit-card--insights .benefit-icon::before {
-  position: absolute;
-  inset: -7px;
-  border: 1px solid transparent;
-  border-radius: inherit;
-  content: "";
-  pointer-events: none;
-}
-.benefit-icon {
+.benefit-visual {
   position: relative;
-  width: 64px;
-  height: 64px;
+  width: 140px;
+  height: 112px;
   margin: 0 auto 12px;
   display: grid;
   place-items: center;
-  border-radius: 16px;
-  color: #a100ff;
-  background: #fff;
-  box-shadow: 0 7px 12px #0002;
-  will-change: transform, box-shadow;
+  color: #caa0ff;
+  perspective: 700px;
+  transform-style: preserve-3d;
+  filter: drop-shadow(0 11px 9px #080b1c65);
+  transition: transform 240ms ease;
+  will-change: transform;
 }
-.benefit-icon svg {
-  width: 28px;
-  height: 28px;
-  filter: drop-shadow(0 4px 5px #743abf20);
-  transform-origin: center;
-  transition: transform 260ms cubic-bezier(.2,.8,.2,1), filter 220ms ease;
+.benefit-visual::before {
+  position: absolute;
+  z-index: -1;
+  width: 118px;
+  height: 74px;
+  border: 1px solid #d5c1ff65;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 34% 26%, #ffffff54, transparent 38%),
+    linear-gradient(145deg, #8066bc75, #242448cc 72%);
+  box-shadow:
+    0 1px 0 #ffffff75 inset,
+    0 -7px 0 #18152e,
+    0 -8px 0 #aa91e35c,
+    0 17px 18px #080b1c66;
+  content: "";
+  transform: perspective(420px) rotateX(68deg) translateZ(-13px);
+  transform-style: preserve-3d;
+}
+.benefit-visual::after {
+  position: absolute;
+  z-index: -1;
+  width: 91px;
+  height: 54px;
+  border: 1px solid #c1a6ff75;
+  border-radius: 50%;
+  box-shadow: 0 0 13px #a37aff30, 0 1px 0 #ffffff63 inset;
+  content: "";
+  transform: perspective(420px) rotateX(68deg) translateZ(-8px);
+}
+.sales-chart {
+  position: relative;
+  width: 100px;
+  height: 72px;
+  border: 1px solid #bba1f570;
+  border-radius: 8px;
+  background:
+    linear-gradient(145deg, #ffffff18, transparent 46%),
+    repeating-linear-gradient(to bottom, transparent 0 15px, #caa0ff18 16px),
+    linear-gradient(145deg, #31345b, #1a1e3a);
+  box-shadow:
+    0 1px 0 #ffffff40 inset,
+    0 -4px 0 #11162c inset,
+    0 7px 0 #191632,
+    0 13px 15px #080b1c70;
+  transform: rotateX(20deg) rotateY(-17deg) translateZ(12px);
+  transform-style: preserve-3d;
+}
+.sales-chart > i,
+.insights-bar {
+  position: absolute;
+  bottom: 1px;
+  width: 13px;
+  border: 1px solid #f3c4ffb0;
+  border-radius: 4px 4px 2px 2px;
+  background:
+    linear-gradient(90deg, #ffffff62, transparent 32%),
+    linear-gradient(180deg, #f8c5ff, #bd75f9 52%, #8052dc);
+  box-shadow:
+    1px 0 0 #6939bc inset,
+    0 3px 7px #05071666;
+  transform-origin: bottom;
+  translate: 0 0 6px;
+}
+.sales-chart > i:nth-child(1) { left: 10px; height: 22px; }
+.sales-chart > i:nth-child(2) { left: 31px; height: 34px; }
+.sales-chart > i:nth-child(3) { left: 52px; height: 29px; }
+.sales-chart > i:nth-child(4) { left: 73px; height: 49px; }
+.sales-trend {
+  position: absolute;
+  top: 21px;
+  left: 15px;
+  width: 61px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #d6fff5, #48dec4);
+  box-shadow: 0 0 9px #7ff4e3a8, 0 1px 0 #fff8;
+  transform: rotate(-31deg);
+  transform-origin: left center;
+}
+.sales-dot,
+.insights-dot {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border: 2px solid #10162c;
+  border-radius: 50%;
+  background: #8cfff0;
+  box-shadow: 0 0 8px #8cfff0;
+}
+.sales-dot { top: 3px; right: 12px; }
+.sales-badge {
+  position: absolute;
+  top: 2px;
+  right: 1px;
+  padding: 3px 6px;
+  border: 1px solid #a2f9e8a1;
+  border-radius: 999px;
+  color: #a3ffeb;
+  background: linear-gradient(145deg, #318b82, #164c4d);
+  box-shadow: 0 2px 0 #0f393d, 0 4px 9px #07111a66, 0 1px 0 #fff6 inset;
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+.automation-line {
+  position: absolute;
+  top: 47px;
+  left: 24px;
+  width: 92px;
+  border-top: 3px dashed #bb9affaa;
+  filter: drop-shadow(0 2px 2px #090b1b);
+}
+.automation-line--two {
+  top: 29px;
+  left: 69px;
+  width: 32px;
+  transform: rotate(90deg);
+}
+.automation-node {
+  position: absolute;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #c7a6ffb5;
+  border-radius: 11px;
+  color: #f0dcff;
+  background:
+    linear-gradient(145deg, #ffffff4d, transparent 42%),
+    linear-gradient(145deg, #7654a8, #292445 72%);
+  box-shadow:
+    0 1px 0 #ffffff70 inset,
+    -2px -2px 0 #17172f inset,
+    0 4px 0 #17152c,
+    0 9px 12px #080b1c80;
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 800;
+  translate: 0 0 14px;
+}
+.automation-node--one { top: 29px; left: 9px; }
+.automation-node--two { top: 29px; left: 52px; color: #9fffea; font-size: 1.35rem; }
+.automation-node--three { top: 29px; right: 8px; color: #a3ffca; }
+.automation-pulse {
+  position: absolute;
+  z-index: 2;
+  top: 44px;
+  left: 23px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #a3ffeb;
+  box-shadow: 0 0 10px 3px #79ffdc80;
+}
+.growth-ring {
+  position: absolute;
+  border: 4px solid #bd9bff9c;
+  border-radius: 50%;
+  transform: perspective(500px) rotateX(62deg) rotateY(-10deg);
+  transform-style: preserve-3d;
+  box-shadow:
+    0 3px 0 #513581,
+    0 9px 14px #090b1c80,
+    1px 1px 0 #ffffff80 inset;
+}
+.growth-ring--outer { width: 76px; height: 76px; }
+.growth-ring--middle { width: 54px; height: 54px; border-color: #ca9fff99; }
+.growth-ring--inner {
+  width: 30px;
+  height: 30px;
+  border-color: #88f7e6;
+  border-width: 5px;
+  background: linear-gradient(145deg, #a4fff066, #42a8a82b);
+  box-shadow: 0 0 16px #a970ff65, 0 2px 0 #287d7b, 0 1px 0 #fff inset;
+}
+.growth-arrow {
+  position: absolute;
+  top: 19px;
+  right: 31px;
+  color: #a0ffeb;
+  font-size: 1.6rem;
+  line-height: 1;
+  text-shadow: 0 0 12px #8df9e7b0;
+  transform: translateZ(22px);
+}
+.growth-spark {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px 2px #c59aff;
+}
+.growth-spark--one { top: 15px; left: 38px; }
+.growth-spark--two { right: 36px; bottom: 15px; }
+.insights-dashboard {
+  position: relative;
+  width: 94px;
+  height: 67px;
+  overflow: hidden;
+  border: 1px solid #c4a0ffa8;
+  border-radius: 8px;
+  background:
+    linear-gradient(145deg, #ffffff20, transparent 35%),
+    linear-gradient(145deg, #42345f, #171d36 76%);
+  box-shadow:
+    0 1px 0 #ffffff48 inset,
+    0 -4px 0 #10152a inset,
+    0 6px 0 #17152d,
+    0 13px 16px #090d2380;
+  transform: rotateX(20deg) rotateY(-17deg) translateZ(14px);
+  transform-style: preserve-3d;
+}
+.insights-sidebar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 13px;
+  border-right: 1px solid #c4a0ff3b;
+  background: repeating-linear-gradient(to bottom, #d5bdff80 0 2px, transparent 2px 8px);
+}
+.insights-bar { width: 9px; }
+.insights-bar--one { left: 25px; height: 16px; }
+.insights-bar--two { left: 40px; height: 27px; }
+.insights-bar--three { left: 55px; height: 22px; }
+.insights-bar--four { left: 70px; height: 38px; }
+.insights-trend {
+  position: absolute;
+  top: 26px;
+  left: 26px;
+  width: 48px;
+  border-top: 2px solid #82ffeb;
+  filter: drop-shadow(0 0 4px #82ffeb);
+  transform: rotate(-24deg);
+}
+.insights-dot { top: 14px; right: 12px; }
+.insights-spark {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  color: #a3ffeb;
+  font-size: 0.85rem;
+  text-shadow: 0 0 8px #a3ffeb;
 }
 .benefit-card h3 {
   position: relative;
@@ -108,21 +342,35 @@
     background: linear-gradient(135deg, #6524c4, #a11c76);
     box-shadow: 0 4px 0 #6e2aab, 0 18px 32px #7540aa55, 0 0 22px #a94cff20;
   }
-  .benefit-card:hover .benefit-icon {
+  .benefit-card:is(:hover, :focus-visible) .benefit-visual {
+    transform: translateY(-4px) scale(1.08);
+  }
+  .benefit-card:is(:hover, :focus-visible) .benefit-visual {
     color: #fff;
-    background: #ffffff2b;
-    box-shadow: 0 10px 18px #43166e38, inset 0 0 0 1px #ffffff38;
   }
   .benefit-card:hover .benefit-card-surface::after {
     opacity: 1;
     transform: translate(-8px, -8px) scale(1.12);
   }
-  .benefit-card:hover .benefit-icon svg {
-    filter: drop-shadow(0 7px 7px #35104b42);
-    transform: scale(1.12) rotate(-4deg);
-  }
   .benefit-card:hover p { color: #fff; }
   .benefit-card:hover h3::after { right: 0; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .benefit-visual {
+    animation: benefit-visual-turn 5s ease-in-out calc(var(--card-index) * -650ms) infinite alternate;
+  }
+  .benefit-visual--sales .sales-chart { animation: benefit-depth-float 3.8s ease-in-out infinite alternate; }
+  .benefit-visual--automation .automation-node { animation: benefit-depth-float 3.2s ease-in-out infinite alternate; }
+  .benefit-visual--automation .automation-node--two { animation-delay: -1s; }
+  .benefit-visual--growth .growth-ring { animation: benefit-orbit 12s linear infinite; }
+  .benefit-visual--growth .growth-ring--middle { animation-direction: reverse; animation-duration: 9s; }
+  .benefit-visual--growth .growth-arrow { animation: benefit-arrow-hover 2.8s ease-in-out infinite alternate; }
+  .benefit-visual--insights .insights-dashboard { animation: benefit-depth-float 4.2s ease-in-out infinite alternate; }
+  .benefit-visual--insights .insights-bar { animation: insights-default-wave 2.6s ease-in-out infinite alternate; }
+  .benefit-visual--insights .insights-bar--two { animation-delay: -500ms; }
+  .benefit-visual--insights .insights-bar--three { animation-delay: -1s; }
+  .benefit-visual--insights .insights-bar--four { animation-delay: -1.5s; }
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -138,20 +386,17 @@
     background:
       radial-gradient(circle at var(--light-x, 50%) var(--light-y, 50%), #ffffff20, transparent 60%),
       linear-gradient(135deg, #6524c4, #a11c76);
-    transform: translateY(-4px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transform:
+      translateY(-6px)
+      rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg))
+      translateZ(8px);
   }
   .benefit-card:hover .benefit-card-surface::before {
     animation: benefit-card-shine 700ms ease-out;
   }
-  .benefit-card:hover .benefit-icon {
+  .benefit-card:hover .benefit-visual {
     transform: translateZ(22px) translateY(-3px) scale(1.06);
-  }
-  .benefit-icon {
-    animation: benefit-icon-float 3.6s ease-in-out infinite;
-    animation-delay: calc(var(--card-index) * -700ms);
-  }
-  .benefit-card:hover .benefit-icon {
-    animation-play-state: paused;
   }
   .benefits-section [data-scroll-motion="card"] > .benefit-card-surface {
     --revealed-progress: clamp(0, calc(var(--scroll-progress, 1) - (var(--card-index) * 0.105)), 1);
@@ -160,29 +405,23 @@
     translate: 0 calc(var(--card-distance) * 34px);
     rotate: x calc(var(--card-distance) * -13deg);
   }
-  .benefit-card--sales:hover .benefit-icon svg {
-    animation: benefit-sales-rise 900ms cubic-bezier(.2,.75,.25,1);
+  .benefit-card--sales:is(:hover, :focus-visible) .sales-chart > i {
+    animation: sales-bar-rise 620ms cubic-bezier(.2,.8,.2,1) both;
   }
-  .benefit-card--automation:hover .benefit-icon svg {
-    animation: benefit-zap-strike 700ms ease-out;
-  }
-  .benefit-card--growth:hover .benefit-icon svg {
-    animation: benefit-target-lock 850ms ease-out;
-  }
-  .benefit-card--insights:hover .benefit-icon svg {
-    animation: benefit-insights-scan 850ms ease-in-out;
-  }
-  .benefit-card--sales:hover .benefit-icon::before,
-  .benefit-card--growth:hover .benefit-icon::before,
-  .benefit-card--insights:hover .benefit-icon::before {
-    border-color: #ffffff55;
-    animation: benefit-ring-pulse 900ms ease-out;
-  }
-  .benefit-card--automation:hover .benefit-icon::before {
-    border-color: #ffffff55;
-    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
-    animation: benefit-hex-pulse 800ms ease-out;
-  }
+  .benefit-card--sales:is(:hover, :focus-visible) .sales-chart > i:nth-child(2) { animation-delay: 70ms; }
+  .benefit-card--sales:is(:hover, :focus-visible) .sales-chart > i:nth-child(3) { animation-delay: 140ms; }
+  .benefit-card--sales:is(:hover, :focus-visible) .sales-chart > i:nth-child(4) { animation-delay: 210ms; }
+  .benefit-card--sales:is(:hover, :focus-visible) .sales-trend { animation: sales-trend-draw 600ms ease-out both; }
+  .benefit-card--automation:is(:hover, :focus-visible) .automation-pulse { animation: automation-flow 800ms ease-in-out infinite; }
+  .benefit-card--automation:is(:hover, :focus-visible) .automation-node--two { animation: automation-process 900ms ease-in-out infinite; }
+  .benefit-card--growth:is(:hover, :focus-visible) .growth-arrow { animation: growth-launch 700ms cubic-bezier(.2,.8,.2,1) infinite alternate; }
+  .benefit-card--growth:is(:hover, :focus-visible) .growth-ring--outer { animation: growth-ripple 1.2s ease-out infinite; }
+  .benefit-card--growth:is(:hover, :focus-visible) .growth-ring--middle { animation: growth-ripple 1.2s 400ms ease-out infinite; }
+  .benefit-card--insights:is(:hover, :focus-visible) .insights-bar { animation: insights-bar-pulse 800ms ease-in-out infinite alternate; }
+  .benefit-card--insights:is(:hover, :focus-visible) .insights-bar--two { animation-delay: 120ms; }
+  .benefit-card--insights:is(:hover, :focus-visible) .insights-bar--three { animation-delay: 240ms; }
+  .benefit-card--insights:is(:hover, :focus-visible) .insights-bar--four { animation-delay: 360ms; }
+  .benefit-card--insights:is(:hover, :focus-visible) .insights-dot { animation: insights-dot-pulse 700ms ease-in-out infinite alternate; }
 }
 
 .benefit-card:focus-within .benefit-card-surface,
@@ -195,40 +434,50 @@
   to { transform: rotate(18deg) translateX(760%); }
 }
 
-@keyframes benefit-icon-float {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  50% { transform: translateY(-5px) rotate(2deg); }
+@keyframes benefit-visual-turn {
+  from { rotate: y -6deg; }
+  to { rotate: y 6deg; }
 }
-@keyframes benefit-sales-rise {
-  0% { transform: translateY(8px) scale(.82); }
-  55% { transform: translateY(-5px) scale(1.18) rotate(-5deg); }
-  100% { transform: translateY(-3px) scale(1.12) rotate(-4deg); }
+@keyframes sales-bar-rise {
+  from { transform: scaleY(0.25); }
+  to { transform: scaleY(1); }
 }
-@keyframes benefit-zap-strike {
-  0% { transform: scale(.7) rotate(-18deg); filter: brightness(1); }
-  35% { transform: scale(1.28) rotate(12deg); filter: brightness(1.8); }
-  70% { transform: scale(.95) rotate(-6deg); filter: brightness(1.3); }
-  100% { transform: scale(1.12) rotate(0); filter: brightness(1); }
+@keyframes benefit-depth-float {
+  from { translate: 0 2px 6px; }
+  to { translate: 0 -4px 18px; }
 }
-@keyframes benefit-target-lock {
-  0% { transform: scale(.72) rotate(0); }
-  55% { transform: scale(1.2) rotate(180deg); }
-  100% { transform: scale(1.12) rotate(360deg); }
+@keyframes benefit-orbit {
+  to { rotate: 360deg; }
 }
-@keyframes benefit-insights-scan {
-  0% { transform: translateX(-7px) scale(.9); opacity: .65; }
-  50% { transform: translateX(7px) scale(1.18); opacity: 1; }
-  100% { transform: translateX(0) scale(1.12); opacity: 1; }
+@keyframes benefit-arrow-hover {
+  to { translate: 4px -5px 16px; }
 }
-@keyframes benefit-ring-pulse {
-  0% { transform: scale(.78); opacity: 0; }
-  45% { transform: scale(1.08); opacity: 1; }
-  100% { transform: scale(1.35); opacity: 0; }
+@keyframes insights-default-wave {
+  to { transform: scaleY(0.7) translateZ(8px); filter: brightness(1.3); }
 }
-@keyframes benefit-hex-pulse {
-  0% { transform: scale(.7) rotate(0); opacity: 0; }
-  50% { transform: scale(1.1) rotate(45deg); opacity: 1; }
-  100% { transform: scale(1.35) rotate(90deg); opacity: 0; }
+@keyframes sales-trend-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes automation-flow {
+  0% { transform: translateX(0); opacity: 0.4; }
+  50% { opacity: 1; }
+  100% { transform: translateX(86px); opacity: 0.4; }
+}
+@keyframes automation-process {
+  50% { color: #fff; background: #318b82; transform: rotate(180deg) scale(1.08); }
+}
+@keyframes growth-launch {
+  to { transform: translate(4px, -4px); }
+}
+@keyframes growth-ripple {
+  50% { border-color: #a4ffef; box-shadow: 0 0 14px #a4ffef50; }
+}
+@keyframes insights-bar-pulse {
+  to { transform: scaleY(0.58); filter: brightness(1.35); }
+}
+@keyframes insights-dot-pulse {
+  to { transform: scale(1.7); box-shadow: 0 0 12px 3px #8cfff0; }
 }
 
 @media (max-width: 900px) {
@@ -237,4 +486,26 @@
 
 @media (max-width: 620px) {
   .benefit-grid { grid-template-columns: 1fr; gap: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .benefit-visual,
+  .benefit-card-surface,
+  .benefit-card p,
+  .benefit-card h3::after,
+  .benefit-card-surface::before,
+  .benefit-card-surface::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .benefit-visual--sales .sales-chart,
+  .benefit-visual--automation .automation-node,
+  .benefit-visual--growth .growth-ring,
+  .benefit-visual--growth .growth-arrow,
+  .benefit-visual--insights .insights-dashboard,
+  .benefit-visual--insights .insights-bar {
+    animation: none !important;
+    rotate: none !important;
+    translate: none !important;
+  }
 }
