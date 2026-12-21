@@ -7,10 +7,15 @@ const scenes = ["analytics", "social", "chat", "commerce"];
 export default function SolutionPhoto({ index }) {
   const scene = scenes[index % scenes.length];
   const photoRef = useRef(null);
-  const [loaded, setLoaded] = useState(false);
+  const [loadedScene, setLoadedScene] = useState(null);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    scenes.forEach((name) => {
+      const image = new Image();
+      image.src = `${import.meta.env.BASE_URL}images/solutions/${name}.webp`;
+    });
+
     if (!("IntersectionObserver" in window)) {
       setVisible(true);
       return undefined;
@@ -21,7 +26,7 @@ export default function SolutionPhoto({ index }) {
   }, []);
 
   return (
-    <span className="solution-photo" ref={photoRef} data-scene={scene} data-playing={loaded && visible ? "" : undefined} aria-hidden="true">
+    <span className="solution-photo" ref={photoRef} data-scene={scene} data-playing={loadedScene === scene && visible ? "" : undefined} aria-hidden="true">
       <span className="solution-photo-frame">
         <img
           src={`${import.meta.env.BASE_URL}images/solutions/${scene}.webp`}
@@ -29,7 +34,7 @@ export default function SolutionPhoto({ index }) {
           height="480"
           alt=""
           decoding="async"
-          onLoad={() => setLoaded(true)}
+          onLoad={() => setLoadedScene(scene)}
         />
         <span className="solution-photo-motion">
           {scene === "analytics" && <><i /><i /><i /><i /></>}

@@ -8,6 +8,101 @@ async function openHome(page) {
   await expect(page.getByRole("heading", { name: homeHeading })).toBeVisible();
 }
 
+test("keeps the consultation artwork transparent and animated in 3D", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await openHome(page);
+
+  const art = page.locator(".consultation-art");
+  const styles = await art.evaluate((element) => {
+    const computed = getComputedStyle(element);
+    return {
+      animationName: computed.animationName,
+      backgroundColor: computed.backgroundColor,
+      boxShadow: computed.boxShadow,
+      rotate: computed.rotate
+    };
+  });
+  expect(styles.animationName).toContain("consultation-art-idle-3d");
+  expect(styles.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  expect(styles.boxShadow).toBe("none");
+
+  const image = page.locator(".consultation-image");
+  await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
+  const backgroundAlpha = await image.evaluate((element) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 640;
+    canvas.height = 360;
+    const context = canvas.getContext("2d");
+    context.drawImage(element, 0, 0);
+    return context.getImageData(50, 40, 1, 1).data[3];
+  });
+  expect(backgroundAlpha).toBe(0);
+
+  await page.waitForTimeout(500);
+  expect(await art.evaluate((element) => getComputedStyle(element).rotate)).not.toBe(styles.rotate);
+});
+
+test("loads solution preview images before hover and switches them without remounting", async ({ page }) => {
+  await page.route("**/api/solutions", (route) => route.fulfill({
+    contentType: "application/json",
+    body: JSON.stringify([
+      { id: "sol_001", name: "Analytics Chat Agent", description: "Analytics" },
+      { id: "sol_002", name: "Social Media Automation", description: "Social" },
+      { id: "sol_003", name: "Website Chat Agent", description: "Chat" },
+      { id: "sol_004", name: "E-commerce Chat Agent", description: "Commerce" }
+    ])
+  }));
+  await openHome(page);
+
+  const image = page.locator(".solution-photo img");
+  await expect(image).toHaveAttribute("src", /analytics\.webp$/);
+  await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
+  const imageElement = await image.elementHandle();
+
+  for (const [id, scene] of [
+    ["sol_002", "social"],
+    ["sol_003", "chat"],
+    ["sol_004", "commerce"],
+    ["sol_001", "analytics"]
+  ]) {
+    await page.locator(`#solution-${id}`).hover();
+    await expect(image).toHaveAttribute("src", new RegExp(`${scene}\\.webp$`));
+    await expect.poll(() => image.evaluate((element) => element.complete && element.naturalWidth > 0)).toBe(true);
+    expect(await image.evaluate((element, original) => element === original, imageElement)).toBe(true);
+  }
+});
+
+test("crossfades the industry robot video at each loop to avoid playback stalls", async ({ page }) => {
+  await page.route("**/images/industry-robot.webm", (route) => route.abort());
+  await openHome(page);
+
+  const videos = page.locator("#industries video");
+  await expect(videos).toHaveCount(2);
+  for (const video of await videos.all()) {
+    await expect(video).toHaveAttribute("preload", "auto");
+    await expect(video).toHaveJSProperty("loop", false);
+  }
+  await expect.poll(
+    () => videos.nth(0).evaluate((element) => element.currentSrc.endsWith(".mp4") && element.readyState >= 2),
+    { timeout: 20000 }
+  ).toBe(true);
+
+  await page.locator("#industries").scrollIntoViewIfNeeded();
+  await expect.poll(() => videos.nth(0).evaluate((element) => !element.paused && element.readyState >= 2)).toBe(true);
+
+  for (const activeIndex of [1, 0]) {
+    await expect.poll(
+      () => page.locator("#industries video.is-active").getAttribute("data-index"),
+      { timeout: 12000 }
+    ).toBe(String(activeIndex));
+    const active = videos.nth(activeIndex);
+    const outgoing = videos.nth(1 - activeIndex);
+    await expect.poll(() => active.evaluate((element) => !element.paused && element.readyState >= 2)).toBe(true);
+    await expect.poll(() => outgoing.evaluate((element) => !element.paused)).toBe(true);
+    await expect.poll(() => outgoing.evaluate((element) => element.paused), { timeout: 3000 }).toBe(true);
+  }
+});
+
 async function hasWebGL2(page) {
   return page.evaluate(() => {
     const canvas = document.createElement("canvas");
@@ -145,10 +240,12 @@ test("disables the 3D scene and global motion for reduced-motion preferences", a
   await expect(page.locator(".immersive-canvas canvas")).toHaveCount(0);
   const motionStyles = await page.evaluate(() => ({
     bodyAnimation: getComputedStyle(document.body).animationName,
-    scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior
+    scrollBehavior: getComputedStyle(document.documentElement).scrollBehavior,
+    consultationAnimation: getComputedStyle(document.querySelector(".consultation-art")).animationName
   }));
   expect(motionStyles.bodyAnimation).toBe("none");
   expect(motionStyles.scrollBehavior).toBe("auto");
+  expect(motionStyles.consultationAnimation).not.toContain("consultation-art-idle-3d");
   await page.goto("/request", { waitUntil: "domcontentloaded" });
   await expect(page.getByRole("heading", { name: requestHeading })).toBeVisible();
   await expect(page.locator(".immersive-canvas canvas")).toHaveCount(0);

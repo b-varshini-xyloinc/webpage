@@ -6,12 +6,12 @@ import SolutionPhoto from "./SolutionPhoto.jsx";
 
 function SolutionsSection({ solutions, solutionsError }) {
   const panel = useRef(null);
-  const [selection, setSelection] = useState({ id: null, revision: 0 });
-  const previewIndex = Math.max(0, solutions.findIndex(({ id }) => id === selection.id));
+  const [selectedId, setSelectedId] = useState(null);
+  const previewIndex = Math.max(0, solutions.findIndex(({ id }) => id === selectedId));
   const preview = solutions[previewIndex];
 
   function select(id) {
-    setSelection(({ revision }) => ({ id, revision: revision + 1 }));
+    setSelectedId(id);
   }
 
   function showTouchPreview(id) {
@@ -70,7 +70,7 @@ function SolutionsSection({ solutions, solutionsError }) {
         <div className="solution-visual" data-solution={preview?.id} ref={panel}>
           <div className="solution-preview" aria-hidden="true">
             {preview && (
-              <div className="solution-preview-content" key={selection.revision}>
+              <div className="solution-preview-content">
                 <SolutionPhoto index={getSolutionArtworkIndex(preview.id, previewIndex)} />
               </div>
             )}

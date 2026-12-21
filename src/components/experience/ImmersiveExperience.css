@@ -139,7 +139,7 @@ body:has(.home-page) .site-header a:focus-visible {
 .home-page .industry-dot { color: #d9b9ff; background: #32244d; }
 .home-page .consultation-copy ul { color: #d8d3ed; }
 .home-page .consultation-copy li svg { color: #d0a8ff; }
-.home-page .consultation-art { box-shadow: 0 20px 56px #110e37b0, 0 0 0 1px #c4a4ff6b; }
+.home-page .consultation-art { box-shadow: none; }
 
 .home-page .contact-details {
   background: linear-gradient(140deg, #443080, #202643);

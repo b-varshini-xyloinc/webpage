@@ -1,9 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
   <defs>
-    <linearGradient id="room" x1="58" y1="28" x2="564" y2="304" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#F7F1FF"/>
-      <stop offset="1" stop-color="#E9F4FF"/>
-    </linearGradient>
     <linearGradient id="phone" x1="264" y1="88" x2="380" y2="304" gradientUnits="userSpaceOnUse">
       <stop stop-color="#FFFFFF"/>
       <stop offset="1" stop-color="#E9E2F8"/>
@@ -25,12 +21,6 @@
     </filter>
   </defs>
 
-  <rect width="640" height="360" fill="#FFFFFF"/>
-  <rect x="34" y="25" width="572" height="258" rx="18" fill="url(#room)"/>
-  <path d="M320 29v244M39 145h562" stroke="#C9B9E0" stroke-opacity=".42" stroke-width="4"/>
-  <path d="M52 238V178h44v60m14 0v-76h50v76m15 0v-47h43v47m229 0v-78h46v78m15 0v-52h52v52" fill="#BBCBE3" fill-opacity=".38"/>
-  <path d="M34 247h572" stroke="#B8A7CE" stroke-opacity=".45" stroke-width="4"/>
-  <path d="M0 308h640" stroke="#D8CCE7" stroke-width="3"/>
   <ellipse cx="320" cy="307" rx="216" ry="17" fill="#77639C" fill-opacity=".12"/>
 
   <rect x="486" y="87" width="98" height="91" rx="10" fill="#FFFFFF" fill-opacity=".9" stroke="#E3D8F3" stroke-width="2"/>
@@ -38,11 +28,6 @@
   <path d="M501 159v-24m15 24v-34m15 34v-17m15 17v-44m15 44v-27" stroke="#C4ADEA" stroke-width="7" stroke-linecap="round"/>
   <path d="m499 147 16-10 15 5 17-22 14 6 16-16" stroke="#8E58DC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
   <circle cx="577" cy="110" r="3" fill="#E24FA8"/>
-
-  <path d="M83 303v-54m0 22-18-17m18 9 18-21m-18 43 21-12" stroke="#75A475" stroke-width="5" stroke-linecap="round"/>
-  <path d="M63 253c-3-17 16-21 19-5 5-16 21-10 15 5m-32 19c-3-14 12-17 16-4 4-13 18-10 16 4" fill="#91B88B"/>
-  <path d="M560 303v-58m0 23-19-18m19 10 18-23m-18 46 20-12" stroke="#75A475" stroke-width="5" stroke-linecap="round"/>
-  <path d="M541 254c-3-17 16-21 19-5 5-16 21-10 15 5m-32 19c-3-14 12-17 16-4 4-13 18-10 16 4" fill="#91B88B"/>
 
   <path d="m95 310 13-108c3-25 22-40 48-40h28c29 0 48 16 52 42l12 106H95Z" fill="url(#suit)"/>
   <path d="m143 169 28 24 29-24 12 10-14 63h-53l-15-63 13-10Z" fill="#FFF9FF"/>
