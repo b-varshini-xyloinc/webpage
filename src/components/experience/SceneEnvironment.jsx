@@ -1,7 +1,13 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { Environment, Grid, Lightformer } from "@react-three/drei";
+import WelcomeLobby from "./rooms/lobby/WelcomeLobby.jsx";
+import ReceptionRoom from "./rooms/reception/ReceptionRoom.jsx";
 import { Color, MathUtils, Object3D, Vector2 } from "three";
+import CinematicPortal from "./CinematicPortal.jsx";
+import InnovationLab from "./rooms/lab/InnovationLab.jsx";
+import SolutionsRoom from "./rooms/solutions/SolutionsRoom.jsx";
+import IndustryRoom from "./rooms/industry/IndustryRoom.jsx";
 
 const surfaceVertex = `
   varying vec2 vUv;
@@ -190,7 +196,11 @@ function networkCoordinates(positions, seeds, count) {
   };
 }
 
-export function SceneEnvironment({ motion, compact }) {
+export function SceneEnvironment({
+  motion,
+  compact,
+  hasEntered
+}) {
   const atmosphere = useRef(null);
   const particleMaterial = useRef(null);
   const networkMaterial = useRef(null);
@@ -274,21 +284,32 @@ export function SceneEnvironment({ motion, compact }) {
 
   return (
     <>
+      <WelcomeLobby
+        hasEntered={hasEntered}
+        compact={compact}
+      />
+
+      <ReceptionRoom compact={compact} />
+      <InnovationLab />
+      <SolutionsRoom />
+      <IndustryRoom />
+      <color attach="background" args={["#03050b"]} />
       <fogExp2 attach="fog" args={["#080b20", 0.045]} />
       <ambientLight intensity={0.46} />
       <directionalLight position={[4, 7, 6]} color="#d5e7ff" intensity={2.4} />
       <pointLight ref={rim} color="#a572ff" intensity={35} distance={14} decay={2} />
       <pointLight position={[-4, 0.4, 3]} color="#4bcaff" intensity={20} distance={12} decay={2} />
-      <Environment resolution={compact ? 32 : 64} frames={1} environmentIntensity={0.65}>
+      <Environment resolution={compact ? 64 : 128} frames={1} environmentIntensity={0.65}>
+        <Lightformer intensity={6} color="#ffffff" position={[4, 0, 1]} rotation={[0, Math.PI / 2, 0]} scale={[0.65, 6, 1]} />
         <Lightformer intensity={2.7} color="#d9eaff" position={[2, 4, 5]} scale={[6, 2, 1]} />
         <Lightformer intensity={2.1} color="#6b7dfe" position={[-4, 1, 2]} rotation={[0, -1.15, 0]} scale={[5, 4, 1]} />
         <Lightformer intensity={2.2} color="#a175ff" position={[3, 2, -4]} rotation={[0, Math.PI, 0]} scale={[4, 5, 1]} />
       </Environment>
-      <mesh position={[0, 0, -17]}>
+      <mesh position={[0, 0, -17]} visible={false}>
         <planeGeometry args={[75, 54]} />
         <shaderMaterial ref={atmosphere} vertexShader={surfaceVertex} fragmentShader={atmosphereFragment} uniforms={atmosphereUniforms} depthWrite={false} />
       </mesh>
-      <Grid
+      {/* <Grid
         position={[0, -3.5, -3]}
         args={[28, 27]}
         cellSize={0.75}
@@ -299,12 +320,23 @@ export function SceneEnvironment({ motion, compact }) {
         sectionColor="#6661a7"
         fadeDistance={22}
         fadeStrength={1.7}
-      />
-      <instancedMesh ref={structure} args={[undefined, undefined, 8]} frustumCulled={false}>
+      /> */}
+
+      <instancedMesh
+        ref={structure}
+        args={[undefined, undefined, 8]}
+        frustumCulled={false}
+        visible={false}
+      >
         <boxGeometry />
         <meshStandardMaterial color="#8483c8" metalness={0.55} roughness={0.38} transparent opacity={0.23} depthWrite={false} />
       </instancedMesh>
-      <instancedMesh ref={facets} args={[undefined, undefined, facetCount]} frustumCulled={false}>
+      <instancedMesh
+        ref={facets}
+        args={[undefined, undefined, facetCount]}
+        frustumCulled={false}
+        visible={false}
+      >
         <icosahedronGeometry args={[0.5, 0]} />
         <meshPhysicalMaterial
           color="#a6a0ff"
@@ -319,17 +351,29 @@ export function SceneEnvironment({ motion, compact }) {
           depthWrite={false}
         />
       </instancedMesh>
-      <group ref={hologram}>
+      <group ref={hologram} visible={false}>
+        {[1.15, 0.9, 0.65].map((radius, index) => (
+          <group key={radius} rotation={[index * 0.83, index * 0.48, 0]}>
+            <mesh>
+              <torusGeometry args={[radius, 0.075, 16, 96]} />
+              <meshStandardMaterial color="#becdee" metalness={0.93} roughness={0.22} />
+            </mesh>
+            <mesh position={[0, 0, 0.071]}>
+              <torusGeometry args={[radius, 0.012, 8, 96]} />
+              <meshBasicMaterial color={index === 1 ? "#bf98ff" : "#7decff"} />
+            </mesh>
+          </group>
+        ))}
         <mesh>
-          <torusGeometry args={[1.15, 0.014, 6, 72]} />
-          <meshBasicMaterial color="#7be4ff" transparent opacity={0.34} depthWrite={false} />
+          <icosahedronGeometry args={[0.33, 1]} />
+          <meshStandardMaterial flatShading color="#45bdff" emissive="#1958ca" metalness={0.5} roughness={0.19} />
         </mesh>
-        <mesh rotation={[0.55, 0.2, 0.35]} scale={0.72}>
-          <torusGeometry args={[1.15, 0.012, 6, 72]} />
-          <meshBasicMaterial color="#b692ff" transparent opacity={0.27} depthWrite={false} />
+        <mesh>
+          <sphereGeometry args={[0.47, 48, 32]} />
+          <meshPhysicalMaterial transparent opacity={0.32} color="#8ddfff" roughness={0.09} clearcoat={1} specularIntensity={1} />
         </mesh>
       </group>
-      <points frustumCulled={false}>
+      <points frustumCulled={false} visible={false}>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[positions, 3]} />
           <bufferAttribute attach="attributes-aSeed" args={[seeds, 1]} />
@@ -343,7 +387,11 @@ export function SceneEnvironment({ motion, compact }) {
           depthWrite={false}
         />
       </points>
-      <lineSegments frustumCulled={false} renderOrder={1}>
+      <lineSegments
+        frustumCulled={false}
+        renderOrder={1}
+        visible={false}
+      >
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[network.positions, 3]} />
           <bufferAttribute attach="attributes-aSeed" args={[network.seeds, 1]} />

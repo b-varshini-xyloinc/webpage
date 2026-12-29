@@ -12,7 +12,7 @@ import SolutionsSection from "../components/home/SolutionsSection.jsx";
 import ImmersiveExperience, { useAutomaticExperience } from "../components/experience/ImmersiveExperience.jsx";
 
 function HomePage() {
-  const { solutions, solutionsError } = useSolutions();
+  const { solutions } = useSolutions();
   const [contact, setContact] = useState({
     name: "",
     email: "",
@@ -25,6 +25,16 @@ function HomePage() {
   const industrySectionRef = useRef(null);
   const [isIndustryVisible, setIsIndustryVisible] = useState(false);
   const experience = useAutomaticExperience();
+
+  const [introComplete, setIntroComplete] = useState(false);
+  const [hasEntered, setHasEntered] = useState(false);
+
+  const isIntroPlaying =
+    !introComplete &&
+    (!experience.checked || experience.canRender);
+
+  const isIntroLoading =
+    isIntroPlaying && !experience.ready;
   useHomeScrollMotion(homePageRef, backToTopRef, solutions);
 
   useEffect(() => {
@@ -75,13 +85,38 @@ function HomePage() {
   }
 
   return (
-    <main className="home-page" ref={homePageRef} data-immersive={experience.ready ? "" : undefined}>
+    <main
+      className="home-page"
+      ref={homePageRef}
+      data-immersive={experience.ready ? "" : undefined}
+      data-intro-playing={isIntroPlaying ? "true" : "false"}
+      data-intro-loading={isIntroLoading ? "true" : "false"}
+    >
+
       {experience.canRender && (
         <ImmersiveExperience
           pageRef={homePageRef}
           onReady={experience.onReady}
           onFailure={experience.onFailure}
+          hasEntered={hasEntered}
+          onIntroComplete={() => {
+            console.log("Introduction completed");
+            setIntroComplete(true);
+          }}
         />
+
+      )}
+      {isIntroPlaying && experience.ready && !hasEntered && (
+        <div className="cinematic-entry">
+          <button
+            className="cinematic-enter-btn"
+            type="button"
+            onClick={() => setHasEntered(true)}
+          >
+            Enter AI World
+            <span aria-hidden="true">→</span>
+          </button>
+        </div>
       )}
       <div className="home-background-depth" aria-hidden="true">
         <span className="background-ring background-ring-top" />
@@ -89,9 +124,9 @@ function HomePage() {
         <span className="background-ring background-ring-middle" />
         <span className="background-orb background-orb-bottom" />
       </div>
-      <HeroSection />
+      <HeroSection introComplete={introComplete} />
       <BenefitsSection />
-      <SolutionsSection solutions={solutions} solutionsError={solutionsError} />
+      <SolutionsSection solutions={solutions} />
       <IndustrySection isVisible={isIndustryVisible} sectionRef={industrySectionRef} />
       <ConsultationSection />
       <ContactSection

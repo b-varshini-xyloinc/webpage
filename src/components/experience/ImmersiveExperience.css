@@ -194,3 +194,305 @@ body:has(.home-page) .site-header a:focus-visible {
   html { scroll-behavior: auto; }
   body:has(.home-page) { animation: none; }
 }
+@media (min-width: 1100px) {
+  .home-page[data-immersive] .hero {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 2fr)
+      minmax(0, 0.8fr);
+
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    min-height: calc(100svh - 80px);
+    padding: 40px 3vw;
+    gap: 20px;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .home-page[data-immersive] .hero-copy {
+    grid-column: 1;
+    grid-row: 1;
+    pointer-events: auto;
+  }
+
+  .home-page[data-immersive] .hero-copy h1 {
+    font-size: clamp(1.6rem, 2.4vw, 2.8rem);
+    letter-spacing: -0.03em;
+  }
+
+  .home-page[data-immersive] .hero-description {
+    font-size: 0.85rem;
+  }
+
+  .home-page[data-immersive] .hero-visual {
+    grid-column: 3;
+    grid-row: 1;
+    pointer-events: auto;
+  }
+
+  .home-page[data-immersive] .hero-stats {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+  }
+
+  .home-page[data-immersive] .hero-stats div {
+    width: auto;
+    border: none;
+    text-align: center;
+  }
+}
+.reception-controls {
+  display: none;
+}
+
+.home-page[data-immersive] .reception-controls {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.reception-controls button {
+  padding: 10px 18px;
+  border: 1px solid #818cf866;
+  border-radius: 8px;
+  background: #101827e8;
+  color: #e8f0ff;
+  cursor: pointer;
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.reception-controls button:hover {
+  background: #312e81;
+  border-color: #a855f7;
+  transform: translateY(-3px);
+}
+
+.reception-controls button:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 4px;
+}
+.home-page[data-immersive] .hero-copy,
+.home-page[data-immersive] .hero-visual,
+.home-page[data-immersive] .hero-stats {
+  transition: opacity 0.5s ease;
+}
+
+.home-page[data-immersive]
+.hero[data-reception-view="display"]
+:is(.hero-copy, .hero-visual, .hero-stats) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.reception-controls button[aria-pressed="true"] {
+  background: #312e81;
+  border-color: #67e8f9;
+  box-shadow: 0 0 12px #38bdf833;
+}
+.reception-guide {
+  display: none;
+}
+
+.home-page[data-immersive] .reception-guide {
+  display: grid;
+  grid-column: 1 / -1;
+  justify-items: center;
+  gap: 8px;
+  padding: 12px;
+  pointer-events: none;
+}
+
+.drag-guide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #e8f0ff;
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+}
+
+.drag-guide span {
+  color: #67e8f9;
+  font-size: 1.5rem;
+}
+
+.interaction-hints {
+  display: flex;
+  gap: 20px;
+  color: #b9bfdb;
+  font-size: 0.75rem;
+}
+
+.reset-view {
+  background: transparent;
+  border: none;
+  color: #a5b4fc;
+  font-size: 0.75rem;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.reset-view:hover {
+  color: #67e8f9;
+}
+@keyframes drag-hint {
+  0%, 100% {
+    transform: translateX(-5px);
+  }
+
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .drag-guide span {
+    animation: drag-hint 2s ease-in-out 3;
+  }
+}
+.home-page[data-immersive]
+[data-reception-view] {
+  cursor: grab;
+}
+
+.home-page[data-immersive]
+:is(button, a) {
+  cursor: pointer;
+}
+
+.home-page[data-immersive]
+:is(input, textarea) {
+  cursor: text;
+}
+.home-page[data-dragging="true"],
+.home-page[data-dragging="true"] .hero {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.home-page[data-dragging="true"] .drag-guide {
+  color: #67e8f9;
+}
+
+.home-page[data-dragging="true"] .drag-guide span {
+  animation-play-state: paused;
+}
+@media (pointer: coarse) {
+  .home-page[data-immersive] {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .home-page[data-immersive] .hero {
+    cursor: auto;
+  }
+}
+.mobile-drag-hint {
+  display: none;
+}
+
+.drag-guide .desktop-drag-hint,
+.drag-guide .mobile-drag-hint {
+  font-size: inherit;
+  color: inherit;
+  animation: none;
+}
+
+@media (pointer: coarse) {
+  .desktop-drag-hint {
+    display: none;
+  }
+
+  .mobile-drag-hint {
+    display: inline;
+  }
+}
+.home-page[data-immersive] .hero-copy,
+.home-page[data-immersive] .hero-stats {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.home-page[data-immersive] .hero-visual {
+  position: absolute;
+  right: 4%;
+  bottom: 12%;
+  width: 180px;
+}
+
+.home-page[data-immersive] .hero-mascot {
+  width: 100%;
+}
+.home-page[data-immersive] .reception-guide {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90%;
+  z-index: 5;
+}
+.home-page[data-immersive] .hero-copy {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: none;
+}
+
+.home-page[data-immersive]
+.hero-copy > :not(.hero-actions) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.home-page[data-immersive] .hero-actions {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  margin: 0;
+  pointer-events: auto;
+}
+
+.home-page[data-immersive] .hero-actions .button {
+  font-size: 0.75rem;
+  padding: 8px 12px;
+}
+/* Temporarily hide unfinished HTML sections */
+.home-page[data-immersive] > section:not(.hero) {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+.home-page[data-immersive] .back-to-top {
+  display: none;
+}
+.home-page[data-immersive] .reset-view {
+  display: inline-flex;
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.home-page[data-immersive] .hero-visual {
+  display: none;
+}
+.home-page[data-immersive] .hero-actions {
+  display: none;
+}
+.app-shell:has(.home-page[data-immersive]) footer {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}

@@ -3,8 +3,9 @@ import "./SolutionsSection.css";
 import { getSolutionArtworkIndex, SolutionIcon } from "../icons/FeatureIcons.jsx";
 import { pointerTilt } from "../common/pointerTilt.js";
 import SolutionPhoto from "./SolutionPhoto.jsx";
+import SavingsEstimator from "./SavingsEstimator.jsx";
 
-function SolutionsSection({ solutions, solutionsError }) {
+function SolutionsSection({ solutions }) {
   const panel = useRef(null);
   const [selectedId, setSelectedId] = useState(null);
   const previewIndex = Math.max(0, solutions.findIndex(({ id }) => id === selectedId));
@@ -28,8 +29,6 @@ function SolutionsSection({ solutions, solutionsError }) {
       </div>
       <div className="solution-layout">
         <div className="solution-list" id="solutions">
-          {solutionsError && <p className="notice error" role="alert">{solutionsError}</p>}
-          {!solutionsError && solutions.length === 0 && <p className="notice">Loading solutions…</p>}
           {solutions.map((solution, index) => {
             const artwork = getSolutionArtworkIndex(solution.id, index);
             return (
@@ -51,6 +50,7 @@ function SolutionsSection({ solutions, solutionsError }) {
                     <h3>{solution.name}</h3>
                     <p>{solution.description}</p>
                     <div className="solution-actions">
+                      <SavingsEstimator name={solution.name} />
                       <a href="#consultation">View Demo →</a>
                       <button
                         className="solution-preview-button"

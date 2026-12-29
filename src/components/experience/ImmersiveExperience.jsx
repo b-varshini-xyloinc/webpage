@@ -24,6 +24,7 @@ export function useAutomaticExperience() {
   const [available, setAvailable] = useState(false);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [checked, setChecked] = useState(false);
 
   useEffect(() => {
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -34,7 +35,9 @@ export function useAutomaticExperience() {
     function sync() {
       const canRender = supportsScene && !preference.matches && !connection?.saveData;
       setAvailable(canRender);
+      setChecked(true);
       if (!canRender) setReady(false);
+
     }
     sync();
     preference.addEventListener("change", sync);
@@ -47,14 +50,23 @@ export function useAutomaticExperience() {
 
   const canRender = available && !failed;
   return {
-    canRender,
-    ready: canRender && ready,
-    onFailure: () => setFailed(true),
-    onReady: setReady
-  };
+  checked,
+  canRender,
+  ready: canRender && ready,
+  onFailure: () => setFailed(true),
+  onReady: setReady
+};
 }
 
-export default function ImmersiveExperience({ pageRef, onReady, onFailure }) {
+
+export default function ImmersiveExperience({
+  pageRef,
+  onReady,
+  onFailure,
+  onIntroComplete,
+  hasEntered
+
+}) {
   const [visible, setVisible] = useState(!document.hidden);
 
   useEffect(() => {
@@ -83,7 +95,10 @@ export default function ImmersiveExperience({ pageRef, onReady, onFailure }) {
             visible={visible}
             onReady={onReady}
             onFailure={onFailure}
+            onIntroComplete={onIntroComplete}
+            hasEntered={hasEntered}
           />
+
         </Suspense>
       </SceneBoundary>
     </div>

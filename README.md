@@ -1,184 +1,84 @@
 # XYLO4AI
 
-XYLO4AI is a responsive website for exploring industry-focused AI solutions and requesting a consultation. It includes a React/Vite frontend and a small Express API.
-
-## Features
-
-- Landing page with benefits, solution listings, industry-specific services, consultation details, and contact form.
-- Multi-step demo request form at `/request`.
-- Animated robot watermarks on the demo request page, with reduced-motion support.
-- Lucide icons and XYLO4AI robot artwork across the homepage.
-- Lazy-loaded, interactive Three.js background with CSS fallbacks for unsupported or reduced-capability environments.
-- API-backed solution list and lead submissions stored in local JSON files.
-
-## Immersive 3D experience
-
-The homepage and demo request page share a lazy-loaded React Three Fiber scene. Existing page content, branding, forms, and artwork remain in place, with the original CSS backgrounds available as fallbacks.
-
-| Section | 3D experience |
-| --- | --- |
-| Hero | The original XYLO4AI robot floats, nods, lifts both arms, and waves against the page background. |
-| Benefits | The camera pulls back through the particle field. Benefit cards use 3D-tilted illustrations and pointer-driven card tilt. |
-| Solution Stack | Hover or focus a card to animate its original photograph in the side preview. The photo edges blend into the page background. Hover also tilts the card toward the pointer. On touchscreens, use **Preview**. |
-| Industries | The original industry robot video plays in view with an animated cyan chest pulse. |
-| Consultation and contact | The camera settles behind the existing illustration and forms. The demo request route uses the same scene behind its three-step form. |
-
-Three.js and React Three Fiber render a layered environment, with Drei providing the reflection environment and perspective grid. A GLSL shader blends aurora lighting, a cursor-following glow, and a subtle scanning wave. Floating particles form an interconnected neural network and gently move away from the pointer. Metallic, clear-coated geometry and holographic rings add depth. GSAP ScrollTrigger moves the camera through the page and shifts scene lighting with scroll progress to keep transitions continuous between sections.
-
-The scene is decorative and does not intercept pointer input. Mouse movement drives the camera, lighting, and nearby particles; on touch devices, the scene continues with automatic motion. Small screens and reduced-performance devices use fewer particles and a lower pixel ratio, and rendering pauses when the page is not visible. Reduced-motion preferences, data-saving mode, limited device resources, unsupported WebGL, or WebGL context loss disable the 3D scene and leave the page's lightweight CSS experience available. The industry video pauses when its section leaves view.
-
-The robot and guide artwork lives in `public/images/`. The industry robot uses `industry-robot.webm` for playback and `industry-robot.webp` as its poster.
-
-## Requirements
-
-- Node.js 18 or later
-- npm
+XYLO4AI is a React and Vite website for exploring AI services, estimating weekly time savings, and requesting a consultation. Express serves the API and the production build.
 
 ## Run locally
 
-Install dependencies:
+Use Node.js 22 or 24 and npm. From the project root, install the locked dependencies and start Express.
 
-```bash
+```sh
 npm ci
-```
-
-Start the API in one terminal:
-
-```bash
 npm run server
 ```
 
-The API listens on `http://localhost:5000`.
+In a second terminal, start Vite.
 
-Start the frontend in a second terminal:
-
-```bash
+```sh
 npm run dev
 ```
 
-Open the URL printed by Vite (typically `http://localhost:5173`). Vite proxies `/api` requests to the local API server.
+Open the URL Vite prints, usually [localhost:5173](http://localhost:5173). Vite forwards `/api` to `http://localhost:5000`. If you change Express's `PORT`, update the proxy in `vite.config.js` too.
 
-On Windows, if PowerShell blocks the `npm` script, use `npm.cmd` in place of `npm`.
-If PowerShell blocks `npx`, use `npx.cmd`.
+On Windows, use `npm.cmd` and `npx.cmd` if PowerShell blocks the script wrappers.
 
-## Available scripts
+## Explore the site
 
-| Command | Description |
+- On [the homepage](http://localhost:5173/), choose **Enter AI World** when the 3D intro is available. Explore the solution previews, savings estimator, industry examples, and contact form.
+- Open [the demo request](http://localhost:5173/request) for the three-step form.
+- To check the lightweight view, enable reduced motion and reload. The site also skips the 3D scene for data saver, limited CPU or memory, and unavailable WebGL2.
+
+## Find the right file
+
+| Area | Location |
 | --- | --- |
-| `npm run dev` | Start the Vite development server |
-| `npm run server` | Start the Express API server |
-| `npm run build` | Create a production frontend build in `dist/` |
-| `npm run test:e2e` | Run the Playwright end-to-end suite |
+| Page selection and shared layout | `src/App.jsx`, `src/components/layout/` |
+| Page composition and scroll behavior | `src/pages/` |
+| Homepage sections, previews, and savings estimator | `src/components/home/` |
+| Shared controls, styles, artwork, and icons | `src/components/common/`, `src/components/icons/` |
+| Robot body, head, and preview | `src/components/robot/` |
+| Site copy and solution loading | `src/data/siteContent.js`, `src/providers/SolutionsProvider.jsx` |
+| Static artwork and video | `public/images/` |
+| Express routes and local data | `server/index.js`, `server/data/` |
+| Vercel solutions handler | `api/solutions.js` |
+| Browser tests | `tests/e2e/immersive-experience.spec.js` |
 
-## End-to-end tests
+### 3D scenes
 
-The Playwright suite runs the site in Chromium and checks normal rendering, WebGL context loss and fallback, reduced motion, low-memory and low-CPU devices, data-saving mode, mouse and touch interaction, responsive widths, rapid scrolling, navigation, and request-form steps.
+In `src/components/experience/`, `ImmersiveExperience.jsx` checks device capabilities and lazy-loads `ExperienceCanvas.jsx`. The canvas hosts the React Three Fiber scene. `SceneEnvironment.jsx` assembles the rooms.
 
-After installing project dependencies, install the Playwright Chromium browser once:
+| Folder under `rooms/` | Entry point | Contents |
+| --- | --- | --- |
+| `lobby/` | `WelcomeLobby.jsx` | Entrance doors, pathway lights, and tiles |
+| `reception/` | `ReceptionRoom.jsx` | Desk, displays, robot, furnishings, and lab doors |
+| `lab/` | `InnovationLab.jsx` | Sales, automation, growth, and insights stations |
+| `solutions/` | `SolutionsRoom.jsx` | Analytics, social media, website chat, and ecommerce stations |
+| `industry/` | `IndustryRoom.jsx` | Real estate and EdTech stations |
 
-```bash
+Keep room-specific lighting, textures, and stations beside the room that renders them. For example, edit `rooms/industry/EdTechStation.jsx` to change the education station and `rooms/industry/IndustryRoom.jsx` to change its placement.
+
+## API and storage
+
+- `GET /api/solutions` reads `server/data/solutions.json`. The frontend bundles the same list as a fallback. Rebuild after editing it to refresh the bundled copy.
+- `POST /api/leads` requires a name and valid email address. Express saves submissions in `server/data/leads.json`, which Git ignores. Keep this file private and use persistent storage for deployed submissions.
+
+The Vercel handler only serves solutions. A deployment using that handler also needs a backend for lead submissions.
+
+## Test and build
+
+Keep Express running on port 5000. Install Chromium once, then run the browser suite.
+
+```sh
 npx playwright install chromium
-```
-
-Run the end-to-end tests:
-
-```bash
 npm run test:e2e
 ```
 
-The test runner starts a temporary Vite server on port `4173`. Chromium uses SwiftShader flags to exercise WebGL in headless environments. Failure context is written to `test-results/`; generated test output is excluded from version control.
+Playwright starts Vite on `127.0.0.1:4173` and uses Chromium with SwiftShader for WebGL. Tests cover scene rendering and fallback, touch and mouse interaction, responsive layouts, navigation, form steps, and savings estimates. Check `test-results/` for failure details.
 
-## API
+To preview the production build, stop the development Express process first to free port 5000.
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/api/solutions` | Return the solution list from `server/data/solutions.json` |
-| `POST` | `/api/leads` | Validate and save a contact or demo request to `server/data/leads.json` |
-
-Vercel serves `/api/solutions` through `api/solutions.js`; the local development setup continues to use the Express API server.
-
-## Project structure
-
-```text
-index.html
-package.json
-playwright.config.js
-vite.config.js
-public/
-  images/
-    consultation-phone-scene.svg
-    footer-ai-badge.png
-    footer-support-badge.png
-    industry-robot.webm
-    industry-robot.webp
-    pointing-guide.png
-    solutions/
-      analytics.webp
-      chat.webp
-      commerce.webp
-      social.webp
-    xylo-robot.png
-server/
-  data/
-    leads.json
-    solutions.json
-  index.js
-src/
-  App.jsx
-  main.jsx
-  style.css
-  components/
-    common/
-      AdvancedBackground.css
-      AdvancedBackground.jsx
-      BackgroundRobots.css
-      BackgroundRobots.jsx
-      BrandIcon.css
-      BrandIcon.jsx
-      Button.css
-      FormControls.css
-      PointingGuide.css
-      PointingGuide.jsx
-      Typography.css
-      pointerTilt.js
-    experience/
-      ExperienceCanvas.jsx
-      ImmersiveExperience.css
-      ImmersiveExperience.jsx
-      SceneEnvironment.jsx
-    home/
-      BenefitsSection.css
-      BenefitsSection.jsx
-      ConsultationSection.css
-      ConsultationSection.jsx
-      ContactSection.css
-      ContactSection.jsx
-      HeroSection.css
-      HeroSection.jsx
-      IndustrySection.css
-      IndustrySection.jsx
-      SolutionPhoto.css
-      SolutionPhoto.jsx
-      SolutionsSection.css
-      SolutionsSection.jsx
-    icons/
-      FeatureIcons.jsx
-    layout/
-      SiteFooter.css
-      SiteFooter.jsx
-      SiteHeader.css
-      SiteHeader.jsx
-  data/
-    siteContent.js
-  pages/
-    HomePage.css
-    HomePage.jsx
-    RequestPage.css
-    RequestPage.jsx
-    useHomeScrollMotion.js
-  providers/
-    SolutionsProvider.jsx
-tests/
-  e2e/
-    immersive-experience.spec.js
+```sh
+npm run build
+npm start
 ```
+
+Open [localhost:5000](http://localhost:5000). Express serves both `dist/` and the API.

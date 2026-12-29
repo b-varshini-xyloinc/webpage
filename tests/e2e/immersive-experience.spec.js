@@ -42,6 +42,15 @@ test("keeps the consultation artwork transparent and animated in 3D", async ({ p
   expect(await art.evaluate((element) => getComputedStyle(element).rotate)).not.toBe(styles.rotate);
 });
 
+test("keeps solutions visible when the API fails", async ({ page }) => {
+  await page.route("**/api/solutions", route => route.fulfill({ status: 503 }));
+  const failed = page.waitForResponse(response => response.url().endsWith("/api/solutions") && response.status() === 503);
+  await openHome(page);
+  await failed;
+  await expect(page.locator(".solution-entry")).toHaveCount(4);
+  await expect(page.locator("#solutions [role=alert]")).toHaveCount(0);
+});
+
 test("loads solution preview images before hover and switches them without remounting", async ({ page }) => {
   await page.route("**/api/solutions", (route) => route.fulfill({
     contentType: "application/json",
@@ -302,3 +311,15 @@ test("skips the 3D scene when data saver is enabled", async ({ page }) => {
   await expect(page.getByRole("heading", { name: homeHeading })).toBeVisible();
 });
 
+
+test("estimates weekly savings and closes with Escape", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openHome(page);
+  await page.getByRole("button", { name: "Estimate time saved" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator("output")).toContainText("5.0 hours");
+  await dialog.getByRole("slider").last().press("End");
+  await expect(dialog.locator("output")).toContainText("10.0 hours");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+});

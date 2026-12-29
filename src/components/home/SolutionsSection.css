@@ -93,3 +93,36 @@
   .solution-row, .solution-icon { transition: none; }
   .solution-row:is(:hover, :focus-within) .solution-icon { transform: none; }
 }
+
+.estimate-trigger {
+  background: transparent;
+  color: #79e6ff;
+  font-weight: 700;
+  font-family: inherit;
+  font-size: .75rem;
+  border: 0;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.estimate-trigger:hover { text-decoration: underline; }
+.estimator {
+  margin: auto;
+  width: min(92vw, 440px);
+  padding: clamp(20px, 5vw, 32px);
+  color: white;
+  background: radial-gradient(ellipse at top left, #32225c, #0c1026 70%);
+  border: 1px solid #ada6ff66;
+  border-radius: 22px;
+  box-shadow: inset 0 1px 1px #ffffff35, 0 30px 90px #000a;
+  text-align: left;
+}
+.estimator::backdrop { background: #02051ac9; backdrop-filter: blur(6px); }
+.estimator button { float: right; background: transparent; color: white; border: none; font-size: 24px; cursor: pointer; }
+.estimator h2 { margin: 12px 0 24px; font-size: 1.55rem; }
+.estimator label { display: block; font-size: .9rem; }
+.estimator strong { float: right; color: #89eaff; }
+.estimator input { display: block; width: 100%; margin: 10px 0 22px; accent-color: #99dcff; cursor: pointer; }
+.estimator output { font-weight: 700; font-size: 1.2rem; }
+.estimator small { color: #c7c8e5; line-height: 1.5; }
+.estimate-meter { margin: 14px 0; height: 8px; background: #343550; border-radius: 8px; }
+.estimate-meter div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ab74ff, #66efff); }
