@@ -1,116 +1,51 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useRef, useState } from "react";
+
+import {
+  Canvas,
+  useFrame,
+  useThree
+} from "@react-three/fiber";
+
 import { PerformanceMonitor } from "@react-three/drei";
+
 import {
   EffectComposer,
   Bloom
 } from "@react-three/postprocessing";
-import { CatmullRomCurve3, MathUtils, Vector3 } from "three";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+import { MathUtils, Vector3 } from "three";
+
 import { SceneEnvironment } from "./SceneEnvironment.jsx";
-import { interactionState } from "./interactionState.js";
 
+import {
+  tunnelPath,
+  journeyLength,
+  arrivalDistance
+} from "./effects/DigitalTunnel.jsx";
 
-gsap.registerPlugin(ScrollTrigger);
-const cameraPath = new CatmullRomCurve3([
-  new Vector3(0, 0.65, -16),
-  new Vector3(-0.9, 0.95, -16.5),
-  new Vector3(0.7, 0.78, -17),
-  new Vector3(0.25, 0.43, -17.5),
-  new Vector3(-0.62, 1.1, -18),
-  new Vector3(0, 0.8, -19)
-]);
-const labPath = new CatmullRomCurve3([
-  // Reception
-  new Vector3(0, 0.65, -16),
-  new Vector3(3.5, 0.65, -20),
-  new Vector3(9.5, 0.65, -21),
-  new Vector3(9.5, 0.65, -26),
-
-  // Innovation Lab entrance
-  new Vector3(9.5, 0.65, -30),
-  new Vector3(9.5, 0.65, -33),
-
-  // Innovation Lab
-  new Vector3(9.5, 0.65, -38),
-  new Vector3(9.5, 0.65, -42),
-  new Vector3(9.5, 0.65, -49),
-
-  // Solutions Centre entrance
-  new Vector3(9.5, 0.65, -54),
-  new Vector3(9.5, 0.65, -57),
-
-  // Solutions Centre
-  new Vector3(9.5, 0.65, -63),
-  new Vector3(9.5, 0.65, -70),
-  new Vector3(9.5, 0.65, -77),
-
-  // Gradual left turn
-  new Vector3(8.5, 0.65, -81),
-  new Vector3(6, 0.65, -83.5),
-  new Vector3(2, 0.65, -83.5),
-
-  // Industry entrance
-  new Vector3(-3.5, 0.65, -83.5),
-
-
-  // Industry Exhibition Hall
-  new Vector3(-9, 0.65, -83.5),
-  new Vector3(-15, 0.65, -83.5),
-  new Vector3(-21.5, 0.65, -83.5),
-  new Vector3(-29, 0.65, -83.5),
-  new Vector3(-33, 0.65, -83.5),
-
-  // Gradual right turn
-  new Vector3(-35, 0.65, -85),
-  new Vector3(-36, 0.65, -88),
-  new Vector3(-36, 0.65, -92),
-
-  // Consultation entrance
-  new Vector3(-36, 0.65, -96.5),
-
-
-  // Consultation Room
-  new Vector3(-36, 0.65, -101),
-  new Vector3(-36, 0.65, -106),
-  new Vector3(-36, 0.65, -112),
-  new Vector3(-36, 0.65, -114.5),
-
-  // Smooth right turn
-  new Vector3(-34, 0.65, -116.5),
-  new Vector3(-31, 0.65, -117),
-  new Vector3(-27, 0.65, -117),
-
-  // Contact Centre entrance
-  new Vector3(-24, 0.65, -117),
-
-  // Contact Centre
-  new Vector3(-19, 0.65, -117),
-  new Vector3(-13, 0.65, -117),
-  new Vector3(-7, 0.65, -117),
-  new Vector3(0, 0.65, -117)
-]);
+import {
+  journeyState,
+  resetJourney
+} from "./interactions/journeyState.js";
 
 function World({
   pageRef,
   compact,
   onReady,
   onFailure,
-  onIntroComplete,
-  hasEntered,
-  contactProps
+  onIntroComplete
 }) {
   const ready = useRef(false);
-  const entrance = useRef(0);
-  const scroll = useRef({ progress: 0 });
-  const interaction = useRef({ x: 0, y: 0 });
-  const motion = useRef({ pointerX: 0, pointerY: 0, travel: 0 });
-  const callbacks = useRef({
-    onReady,
-    onFailure,
-    onIntroComplete
-  });
+  const transition = useRef(0);
+
+  const currentDistance = useRef(0);
+
+  const startPosition = useRef(new Vector3());
+  const targetPosition = useRef(new Vector3());
+  const lookTarget = useRef(new Vector3());
+  const tangent = useRef(new Vector3());
+
+  const callbacks = useRef({});
 
   callbacks.current = {
     onReady,
@@ -119,418 +54,243 @@ function World({
   };
 
   const { gl } = useThree();
-  const cameraPosition = useMemo(() => new Vector3(), []);
 
-  const cameraTarget = useMemo(
-    () => new Vector3(0, -0.05, -32),
-    []
-  );
+  useEffect(() => {
+    resetJourney();
 
-  const receptionTarget = useRef({
-    x: 0,
-    y: -0.05,
-    z: -32
-  });
-  const selectedView = useRef("main");
-  const dragging = useRef(false);
+    function contextLost(event) {
+      event.preventDefault();
 
-  const lastPointer = useRef({
-    x: 0,
-    y: 0
-  });
+      callbacks.current.onFailure?.();
+    }
 
-  const dragRotation = useRef({
-    x: 0,
-    y: 0
-  });
+    gl.domElement.addEventListener(
+      "webglcontextlost",
+      contextLost
+    );
 
-  const smoothRotation = useRef({
-    x: 0,
-    y: 0
-  });
+    return () => {
+      gl.domElement.removeEventListener(
+        "webglcontextlost",
+        contextLost
+      );
+    };
+  }, [gl]);
 
+  // Internal travel, not webpage scrolling
   useEffect(() => {
     const page = pageRef.current;
 
     if (!page) return;
 
-    function startDrag(event) {
-      if (interactionState.objectDragging) return;
-      if (entrance.current < 0.999) return;
-
+    function travel(event) {
       if (
-        event.pointerType !== "mouse" &&
-        event.pointerType !== "touch"
+        event.target.closest?.(
+          "button, a, input, textarea, select, dialog"
+        )
       ) return;
 
-      if (!event.isPrimary) return;
+      event.preventDefault();
 
-      if (event.button !== 0) return;
+      if (!journeyState.entered) return;
 
-      if (event.target.closest(
-        "button, a, input, textarea, select, .hero-copy, .hero-mascot, .robot-guide"
-      )) return;
+      const multiplier =
+        event.deltaMode === 1
+          ? 16
+          : event.deltaMode === 2
+            ? 600
+            : 1;
 
-      dragging.current = true;
-
-      lastPointer.current.x = event.clientX;
-      lastPointer.current.y = event.clientY;
-
-      page.setAttribute("data-dragging", "true");
-    }
-
-    function moveDrag(event) {
-      if (!dragging.current) return;
-      if (interactionState.objectDragging) {
-        stopDrag();
-        return;
-      }
-
-      const movementX =
-        event.clientX - lastPointer.current.x;
-
-      const movementY =
-        event.clientY - lastPointer.current.y;
-
-      dragRotation.current.x = MathUtils.clamp(
-        dragRotation.current.x - movementX * 0.004,
-        -0.8,
-        0.8
+      journeyState.travel = MathUtils.clamp(
+        journeyState.travel +
+        event.deltaY * multiplier * 0.018,
+        0,
+        journeyLength - arrivalDistance - 5
       );
-
-      if (event.pointerType === "mouse") {
-        dragRotation.current.y = MathUtils.clamp(
-          dragRotation.current.y - movementY * 0.003,
-          -0.35,
-          0.35
-        );
-      }
-      if (
-        event.pointerType === "touch" &&
-        Math.abs(movementY) > Math.abs(movementX)
-      ) {
-        lastPointer.current.x = event.clientX;
-        lastPointer.current.y = event.clientY;
-        return;
-      }
-      lastPointer.current.x = event.clientX;
-      lastPointer.current.y = event.clientY;
     }
 
-    function stopDrag() {
-      dragging.current = false;
-      page.removeAttribute("data-dragging");
-    }
-
-    page.addEventListener("pointerdown", startDrag);
-
-    window.addEventListener("pointermove", moveDrag);
-    window.addEventListener("pointerup", stopDrag);
-    window.addEventListener("pointercancel", stopDrag);
-    window.addEventListener("blur", stopDrag);
+    page.addEventListener("wheel", travel, {
+      passive: false
+    });
 
     return () => {
-      stopDrag();
-
-      page.removeEventListener("pointerdown", startDrag);
-
-      window.removeEventListener("pointermove", moveDrag);
-      window.removeEventListener("pointerup", stopDrag);
-      window.removeEventListener("pointercancel", stopDrag);
-      window.removeEventListener("blur", stopDrag);
+      page.removeEventListener(
+        "wheel",
+        travel
+      );
     };
   }, [pageRef]);
-  const viewOffset = useMemo(
-    () => new Vector3(),
-    []
-  );
-  useEffect(() => {
-    function changeReceptionView(event) {
-      const views = {
-        main: { x: 0, y: -0.05, z: -32 },
-        desk: { x: 0, y: -2, z: -29 },
-        waiting: { x: -9, y: -2, z: -25 },
-        display: { x: 12.48, y: 0.5, z: -27 }
-      };
-      const nextView = views[event.detail];
 
-      if (nextView) {
-        receptionTarget.current = nextView;
-        selectedView.current = event.detail;
-        dragRotation.current.x = 0;
-        dragRotation.current.y = 0;
-
-
-      }
-    }
-
-    window.addEventListener(
-      "reception-view",
-      changeReceptionView
-    );
-
-    return () => {
-      window.removeEventListener(
-        "reception-view",
-        changeReceptionView
-      );
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!hasEntered) return;
-
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    const tween = gsap.to(entrance, {
-      current: 1,
-      delay: reducedMotion ? 0 : 2.8,
-      duration: reducedMotion ? 0 : 5,
-      ease: "power2.inOut",
-      onComplete: () => {
-        callbacks.current.onIntroComplete?.();
-      }
-    });
-
-    return () => tween.kill();
-  }, [hasEntered]);
-
-  useEffect(() => {
-    const page = pageRef.current;
-    const tween = gsap.to(scroll.current, {
-      progress: 1,
-      ease: "none",
-      scrollTrigger: {
-        trigger: page,
-        start: "top top",
-        end: "bottom bottom",
-        scrub: 0.85
-      }
-    });
-    const observer = typeof ResizeObserver === "function"
-      ? new ResizeObserver(() => tween.scrollTrigger?.refresh())
-      : null;
-    observer?.observe(page);
-
-    function pointer(event) {
-      interaction.current.x = event.clientX / window.innerWidth * 2 - 1;
-      interaction.current.y = 1 - event.clientY / window.innerHeight * 2;
-    }
-    function resetPointer() {
-      interaction.current.x = 0;
-      interaction.current.y = 0;
-    }
-    function contextLost(event) {
-      event.preventDefault();
-      callbacks.current.onFailure();
-    }
-    window.addEventListener("pointermove", pointer, { passive: true });
-    document.documentElement.addEventListener("pointerleave", resetPointer);
-    window.addEventListener("pointerup", resetTouch);
-    window.addEventListener("pointercancel", resetTouch);
-    gl.domElement.addEventListener("webglcontextlost", contextLost);
-    function resetTouch(event) {
-      if (event.pointerType !== "mouse") resetPointer();
-    }
-
-    return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
-      observer?.disconnect();
-      window.removeEventListener("pointermove", pointer);
-      document.documentElement.removeEventListener("pointerleave", resetPointer);
-      window.removeEventListener("pointerup", resetTouch);
-      window.removeEventListener("pointercancel", resetTouch);
-      gl.domElement.removeEventListener("webglcontextlost", contextLost);
-    };
-  }, [gl, pageRef]);
-
-  useFrame(({ camera, size }, delta) => {
-    if (!size.height || !size.width) return;
-    const world = motion.current;
-    const pointer = interaction.current;
-    const travel = MathUtils.clamp(scroll.current.progress, 0, 1);
-
-    world.travel = travel;
-    world.pointerX = MathUtils.damp(world.pointerX, pointer.x, 5, delta);
-    world.pointerY = MathUtils.damp(world.pointerY, pointer.y, 5, delta);
-
-    const labTravel = MathUtils.clamp(
-      travel,
+  function updateCamera(camera, distance) {
+    const progress = MathUtils.clamp(
+      distance / journeyLength,
       0,
       1
     );
 
-    if (entrance.current >= 0.999) {
-      labPath.getPoint(labTravel, cameraPosition);
-    } else {
-      labPath.getPoint(0, cameraPosition);
-    }
-    cameraPosition.z += (1 - entrance.current) * 37.4;
-    if (entrance.current < 0.999) {
-      cameraPosition.x = 0;
-      cameraPosition.y = 0.5;
-    }
-    if (entrance.current >= 0.999) {
-      cameraPosition.x += world.pointerX * 0.24;
-      cameraPosition.y += world.pointerY * 0.14;
-    }
-    if (entrance.current >= 0.999) {
-      const offsets = {
-        main: [0, 0, 0],
-        desk: [0, -0.4, -1.5],
-        waiting: [-2.5, -0.4, -1.5],
-        display: [4.5, -0.15, -11]
-      };
-
-      const offset = labTravel > 0.02
-        ? offsets.main
-        : offsets[selectedView.current];
-
-      viewOffset.x = MathUtils.damp(
-        viewOffset.x,
-        offset[0],
-        3,
-        delta
-      );
-
-      viewOffset.y = MathUtils.damp(
-        viewOffset.y,
-        offset[1],
-        3,
-        delta
-      );
-
-      viewOffset.z = MathUtils.damp(
-        viewOffset.z,
-        offset[2],
-        3,
-        delta
-      );
-
-      if (
-        selectedView.current === "display" &&
-        labTravel <= 0.02
-      ) {
-        cameraPosition.set(
-          viewOffset.x,
-          0.65 + viewOffset.y,
-          -16 + viewOffset.z
-        );
-      } else {
-        cameraPosition.add(viewOffset);
-      }
-    }
-    camera.position.copy(cameraPosition);
-    const contactReady =
-      entrance.current >= 0.999 &&
-      cameraPosition.x >= -19 &&
-      cameraPosition.x <= 2 &&
-      Math.abs(cameraPosition.z + 117) < 3;
-
-    const page = pageRef.current;
-
-    if (page) {
-      page.toggleAttribute(
-        "data-contact-ready",
-        contactReady
-      );
-    }
-
-    if (entrance.current < 0.999) {
-      camera.lookAt(0, 0.5, -32);
-    } else {
-      const travelling = labTravel > 0.02;
-
-      const direction = labPath.getTangent(labTravel);
-
-      const destination = travelling
-        ? {
-          x: cameraPosition.x + direction.x * 12,
-          y: 0.5,
-          z: cameraPosition.z + direction.z * 12
-        }
-        : receptionTarget.current;
-      cameraTarget.x = MathUtils.damp(
-        cameraTarget.x,
-        destination.x + world.pointerX * 0.18,
-        4,
-        delta
-      );
-
-      cameraTarget.y = MathUtils.damp(
-        cameraTarget.y,
-        destination.y,
-        4,
-        delta
-      );
-
-      cameraTarget.z = MathUtils.damp(
-        cameraTarget.z,
-        destination.z,
-        4,
-        delta
-      );
-
-      camera.lookAt(cameraTarget);
-      smoothRotation.current.x = MathUtils.damp(
-        smoothRotation.current.x,
-        travelling ? 0 : dragRotation.current.x,
-        6,
-        delta
-      );
-
-      smoothRotation.current.y = MathUtils.damp(
-        smoothRotation.current.y,
-        travelling ? 0 : dragRotation.current.y,
-        6,
-        delta
-      );
-
-      camera.rotateY(smoothRotation.current.x);
-      camera.rotateX(smoothRotation.current.y);
-    }
-    const revealProgress = MathUtils.smoothstep(
-      entrance.current,
-      0.7,
-      1
+    tunnelPath.getPointAt(
+      progress,
+      targetPosition.current
     );
 
-    const targetFov = MathUtils.lerp(
-      43,
-      65,
-      revealProgress
-    );
-    const nextFov = MathUtils.damp(
-      camera.fov,
-      targetFov,
-      4,
-      delta
+    tunnelPath.getTangentAt(
+      progress,
+      tangent.current
     );
 
-    if (Math.abs(camera.fov - nextFov) > 0.01) {
-      camera.fov = nextFov;
-      camera.updateProjectionMatrix();
-    }
-    camera.updateMatrixWorld();
+    camera.position.copy(
+      targetPosition.current
+    );
+
+    lookTarget.current
+      .copy(camera.position)
+      .addScaledVector(
+        tangent.current,
+        6
+      );
+
+    camera.lookAt(lookTarget.current);
+
+    // Continuous cinematic banking
+    camera.rotateZ(
+      Math.sin(progress * Math.PI * 5)
+      * 0.035
+    );
+  }
+
+  useFrame(({ camera, pointer }, delta) => {
+    const dt = Math.min(delta, 0.05);
 
     if (!ready.current) {
       ready.current = true;
-      callbacks.current.onReady(true);
+
+      callbacks.current.onReady?.(true);
     }
+
+    // Initial brain view
+    if (
+      !journeyState.entering &&
+      !journeyState.entered
+    ) {
+      camera.position.x = MathUtils.damp(
+        camera.position.x,
+        pointer.x * 0.25,
+        4,
+        dt
+      );
+
+      camera.position.y = MathUtils.damp(
+        camera.position.y,
+        pointer.y * 0.15,
+        4,
+        dt
+      );
+
+      camera.position.z = MathUtils.damp(
+        camera.position.z,
+        9,
+        4,
+        dt
+      );
+
+      camera.lookAt(0, 0, 0);
+
+      return;
+    }
+
+    // Automatic entrance
+    if (
+      journeyState.entering &&
+      !journeyState.entered
+    ) {
+      if (transition.current === 0) {
+        startPosition.current.copy(
+          camera.position
+        );
+      }
+
+      transition.current = Math.min(
+        1,
+        transition.current + dt / 3.5
+      );
+
+      const progress = transition.current;
+
+      // Fast processor approach
+      if (progress < 0.10) {
+        const t = progress / 0.10;
+
+        targetPosition.current.set(
+          0,
+          0,
+          0
+        );
+
+        camera.position.lerpVectors(
+          startPosition.current,
+          targetPosition.current,
+          t
+        );
+
+        camera.lookAt(0, 0, -6);
+
+        return;
+      }
+
+      const t = MathUtils.clamp(
+        (progress - 0.10) / 0.90,
+        0,
+        1
+      );
+
+      // Smooth travel and gradual stopping
+      const eased = t + t ** 4 - t ** 5;
+
+      currentDistance.current =
+        arrivalDistance * eased;
+      updateCamera(
+        camera,
+        currentDistance.current
+      );
+
+      if (progress >= 1) {
+        currentDistance.current =
+          arrivalDistance;
+
+        journeyState.entering = false;
+        journeyState.entered = true;
+        journeyState.travel = 0;
+
+        document.body.style.cursor = "";
+
+        callbacks.current
+          .onIntroComplete?.();
+      }
+
+      return;
+    }
+
+    // Continue on the SAME curved path
+    const destination =
+      arrivalDistance + journeyState.travel;
+
+    currentDistance.current = MathUtils.damp(
+      currentDistance.current,
+      destination,
+      3.5,
+      dt
+    );
+
+    updateCamera(
+      camera,
+      currentDistance.current
+    );
+
   }, -1);
 
   return (
-    <SceneEnvironment
-      motion={motion}
-      compact={compact}
-      hasEntered={hasEntered}
-      contactProps={contactProps}
-    />
+    <SceneEnvironment compact={compact} />
   );
-
 }
 
 export default function ExperienceCanvas({
@@ -538,48 +298,85 @@ export default function ExperienceCanvas({
   visible,
   onReady,
   onFailure,
-  onIntroComplete,
-  hasEntered,
-  contactProps
+  onIntroComplete
 }) {
+  const [lowerQuality, setLowerQuality] =
+    useState(false);
 
-  const [smallScreen, setSmallScreen] = useState(() => window.matchMedia("(max-width: 760px)").matches);
-  const [lowerQuality, setLowerQuality] = useState(false);
-  const compact = smallScreen || lowerQuality;
+  const [smallScreen, setSmallScreen] =
+    useState(() =>
+      window.matchMedia(
+        "(max-width: 760px)"
+      ).matches
+    );
+
+  const compact =
+    smallScreen || lowerQuality;
 
   useEffect(() => {
-    const query = window.matchMedia("(max-width: 760px)");
-    const update = () => setSmallScreen(query.matches);
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
+    const query = window.matchMedia(
+      "(max-width: 760px)"
+    );
+
+    function update() {
+      setSmallScreen(query.matches);
+    }
+
+    query.addEventListener(
+      "change",
+      update
+    );
+
+    return () => {
+      query.removeEventListener(
+        "change",
+        update
+      );
+    };
   }, []);
 
   return (
-
     <Canvas
       eventSource={pageRef}
       eventPrefix="client"
       dpr={compact ? 1 : [1, 1.45]}
-      frameloop={visible ? "always" : "never"}
-      camera={{ position: [0, 0.65, 9.4], fov: 43, near: 0.1, far: 80 }}
-      gl={{ alpha: true, antialias: !compact, powerPreference: "default" }}
+      frameloop={
+        visible ? "always" : "never"
+      }
+      camera={{
+        position: [0, 0, 9],
+        fov: 65,
+        near: 0.03,
+        far: 250
+      }}
+      gl={{
+        antialias: !compact,
+        powerPreference: "default"
+      }}
     >
-      {!compact && visible && <PerformanceMonitor iterations={6} ms={400} onDecline={() => setLowerQuality(true)} />}
+      {!compact && visible && (
+        <PerformanceMonitor
+          iterations={6}
+          ms={400}
+          onDecline={() =>
+            setLowerQuality(true)
+          }
+        />
+      )}
+
       <World
         pageRef={pageRef}
         compact={compact}
         onReady={onReady}
         onFailure={onFailure}
         onIntroComplete={onIntroComplete}
-        hasEntered={hasEntered}
-        contactProps={contactProps}
-
       />
+
       {!compact && (
         <EffectComposer multisampling={0}>
           <Bloom
-            intensity={0.8}
-            luminanceThreshold={0.85}
+            intensity={1.1}
+            luminanceThreshold={0.75}
             luminanceSmoothing={0.3}
             mipmapBlur
           />

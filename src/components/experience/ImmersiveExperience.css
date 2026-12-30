@@ -640,15 +640,7 @@ body:has(.home-page) .site-header a:focus-visible {
   padding: 8px 12px;
 }
 
-.home-page[data-immersive]>section:not(.hero):not(.contact-section) {
-  visibility: hidden !important;
-  opacity: 0 !important;
-  pointer-events: none !important;
-}
 
-.home-page[data-immersive] .back-to-top {
-  display: none;
-}
 
 .home-page[data-immersive] .reset-view {
   display: inline-flex;
@@ -674,11 +666,11 @@ body:has(.home-page) .site-header a:focus-visible {
     z-index: 10;
     background: #080f1e;
 }
+/* Interactive AI website foundation */
 
-/* Hide contact until the final room */
-.home-page[data-immersive] > .contact-section {
-    visibility: hidden !important;
-    opacity: 0 !important;
-    pointer-events: none !important;
+.home-page[data-immersive] > section {
+    position: relative;
+    background: transparent;
+    border-top-color: transparent;
+    z-index: 1;
 }
-

@@ -1,0 +1,45 @@
+.experience-controls {
+    position: fixed;
+    bottom: max(32px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    pointer-events: auto;
+}
+
+.experience-back-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 14px 24px;
+
+    color: #e8f0ff;
+    background: #101c30;
+
+    border: 1px solid #4388bc;
+    border-radius: 10px;
+
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    box-shadow: 0 0 20px #38bdf820;
+
+    transition:
+        background 0.25s,
+        box-shadow 0.25s;
+}
+
+.experience-back-button:hover {
+    background: #164e75;
+    box-shadow: 0 0 25px #38bdf840;
+}
+
+.experience-back-button:focus-visible {
+    outline: 2px solid #67e8f9;
+    outline-offset: 4px;
+}
