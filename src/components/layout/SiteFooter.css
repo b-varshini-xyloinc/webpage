@@ -87,3 +87,17 @@
 @media (prefers-reduced-motion: reduce) {
   .footer-socials a { transition: none; }
 }
+.app-shell:has(.home-page[data-immersive])
+.site-footer::before {
+    content: "";
+    position: absolute;
+    top: -80px;
+    left: 0;
+    right: 0;
+    height: 80px;
+    background: linear-gradient(
+        transparent,
+        #080f1e
+    );
+    pointer-events: none;
+}

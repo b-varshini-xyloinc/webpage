@@ -1,247 +1,184 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Text, RoundedBox } from "@react-three/drei";
+import { Text } from "@react-three/drei";
 import { MathUtils } from "three";
 import { industries } from "../../../../data/siteContent.js";
 
 const industry = industries.find(
-    ([name]) => name === "EdTech"
+  ([name]) => name === "EdTech"
 );
 
+function StudentDesk({ position }) {
+  return (
+    <group position={position}>
+
+      {/* Desk surface */}
+      <mesh position={[0, 0.65, 0]}>
+        <boxGeometry args={[1, 0.1, 0.65]} />
+        <meshStandardMaterial color="#c49a6c" />
+      </mesh>
+
+      {/* Desk legs */}
+      {[-0.4, 0.4].map((x) =>
+        [-0.25, 0.25].map((z) => (
+          <mesh
+            key={`${x}-${z}`}
+            position={[x, 0.3, z]}
+          >
+            <boxGeometry args={[0.06, 0.6, 0.06]} />
+            <meshStandardMaterial color="#64748b" />
+          </mesh>
+        ))
+      )}
+
+      {/* Chair seat */}
+      <mesh position={[0, 0.35, 0.65]}>
+        <boxGeometry args={[0.55, 0.08, 0.5]} />
+        <meshStandardMaterial color="#2563eb" />
+      </mesh>
+
+      {/* Chair support */}
+      <mesh position={[0, 0.16, 0.65]}>
+        <boxGeometry args={[0.4, 0.32, 0.4]} />
+        <meshStandardMaterial color="#64748b" />
+      </mesh>
+
+      {/* Chair backrest */}
+      <mesh position={[0, 0.65, 0.88]}>
+        <boxGeometry args={[0.55, 0.6, 0.08]} />
+        <meshStandardMaterial color="#2563eb" />
+      </mesh>
+
+      {/* Notebook */}
+      <mesh position={[0, 0.72, 0]}>
+        <boxGeometry args={[0.35, 0.035, 0.45]} />
+        <meshStandardMaterial color="#f1f5f9" />
+      </mesh>
+
+    </group>
+  );
+}
+
 export default function EdTechStation() {
-    const book = useRef(null);
-    const page = useRef(null);
-    const assistant = useRef(null);
+  const explanation = useRef(null);
+  const hovered = useRef(false);
+  const lessonTime = useRef(0);
+  const speed = useRef(1);
 
-    const hovered = useRef(false);
-    const strength = useRef(0);
-    const phase = useRef(0);
-    const explanation = useRef(null);
-    const conversationTime = useRef(0);
-
-    useFrame(({ clock }, delta) => {
-        strength.current = MathUtils.damp(
-            strength.current,
-            hovered.current ? 1 : 0,
-            4,
-            delta
-        );
-
-        phase.current +=
-            delta * (0.8 + strength.current);
-        conversationTime.current +=
-            delta * (1 + strength.current * 0.5);
-
-        const time = conversationTime.current % 8;
-
-        if (explanation.current) {
-            explanation.current.scale.y = MathUtils.damp(
-                explanation.current.scale.y,
-                time > 2.5 && time < 7.5 ? 1 : 0.001,
-                5,
-                delta
-            );
-        }
-        if (book.current) {
-            book.current.position.y =
-                2.2 +
-                Math.sin(clock.elapsedTime * 1.5) *
-                0.1;
-        }
-
-        if (page.current) {
-            page.current.rotation.y =
-                (1 - Math.cos(phase.current)) *
-                Math.PI / 2;
-        }
-
-        if (assistant.current) {
-            assistant.current.rotation.y +=
-                delta * (0.4 + strength.current);
-
-            assistant.current.material.emissiveIntensity =
-                1.5 + strength.current * 2;
-        }
-    });
-
-    return (
-        <group
-        position={[8, -3.5, 8]}
-            rotation={[0, Math.PI * 0.75, 0]}
-            onPointerOver={() => {
-                hovered.current = true;
-            }}
-            onPointerOut={() => {
-                hovered.current = false;
-            }}
-        >
-
-            {/* Exhibition platform */}
-            <RoundedBox
-                args={[5.5, 0.8, 3.5]}
-                radius={0.12}
-                position={[0, 0.4, 0]}
-            >
-                <meshStandardMaterial
-                    color="#52645e"
-                    metalness={0.5}
-                    roughness={0.3}
-                />
-            </RoundedBox>
-
-            {/* Floating open book */}
-            <group
-                ref={book}
-                position={[0, 2.2, 0]}
-                rotation={[0.35, 0, 0]}
-            >
-
-                {/* Book cover */}
-                <mesh position={[0, -0.08, -0.04]}>
-                    <boxGeometry args={[3.4, 2.1, 0.15]} />
-
-                    <meshStandardMaterial
-                        color="#4338ca"
-                        roughness={0.35}
-                    />
-                </mesh>
-
-                {/* Left and right pages */}
-                {[-0.8, 0.8].map((x) => (
-                    <group key={x} position={[x, 0, 0]}>
-
-                        <mesh position={[0, 0, 0.06]}>
-                            <boxGeometry args={[1.5, 1.9, 0.08]} />
-
-                            <meshStandardMaterial
-                                color="#e2e8f0"
-                                roughness={0.5}
-                            />
-                        </mesh>
-
-                        {/* Printed text lines */}
-                        {Array.from({ length: 6 }, (_, i) => (
-                            <mesh
-                                key={i}
-                                position={[0, 0.65 - i * 0.24, 0.105]}
-                            >
-                                <planeGeometry args={[1.1, 0.035]} />
-
-                                <meshBasicMaterial color="#64748b" />
-                            </mesh>
-                        ))}
-
-                    </group>
-                ))}
-
-                {/* Animated page */}
-                <group
-                    ref={page}
-                    position={[0, 0, 0.14]}
-                >
-                    <mesh position={[0.75, 0, 0]}>
-                        <boxGeometry args={[1.5, 1.9, 0.025]} />
-
-                        <meshStandardMaterial
-                            color="#c4b5fd"
-                            roughness={0.5}
-                        />
-                    </mesh>
-                </group>
-
-            </group>
-
-            {/* Floating AI assistant */}
-            <mesh
-                ref={assistant}
-                position={[0, 3.8, 0]}
-            >
-                <icosahedronGeometry args={[0.38, 0]} />
-
-                <meshStandardMaterial
-                    color="#a78bfa"
-                    emissive="#818cf8"
-                    emissiveIntensity={1.5}
-                    toneMapped={false}
-                />
-            </mesh>
-{/* Student question */}
-<group position={[-2.2, 3.5, 1.2]}>
-  <mesh>
-    <boxGeometry args={[2.2, 0.7, 0.06]} />
-
-    <meshBasicMaterial color="#312e81" />
-  </mesh>
-
-  <Text
-    position={[0, 0.15, 0.04]}
-    fontSize={0.12}
-    color="#c4b5fd"
-  >
-    STUDENT QUESTION
-  </Text>
-
-  <Text
-    position={[0, -0.1, 0.04]}
-    fontSize={0.14}
-    maxWidth={2}
-    textAlign="center"
-    color="#ffffff"
-  >
-    What is photosynthesis?
-  </Text>
-</group>
-
-{/* AI explanation */}
-<group
-  ref={explanation}
-  position={[2.2, 3.5, 1.2]}
-  scale={[1, 0.001, 1]}
->
-  <mesh>
-    <boxGeometry args={[2.2, 0.9, 0.06]} />
-
-    <meshBasicMaterial color="#252b50" />
-  </mesh>
-
-  <Text
-    position={[0, 0.28, 0.04]}
-    fontSize={0.12}
-    color="#c4b5fd"
-  >
-    AI EXPLANATION
-  </Text>
-
-  <Text
-    position={[0, -0.08, 0.04]}
-    fontSize={0.13}
-    maxWidth={2}
-    textAlign="center"
-    color="#ffffff"
-  >
-    Plants use sunlight, water and carbon dioxide
-    to make food.
-  </Text>
-</group>
-            {/* Original website content */}
-            <Text
-                position={[0, 4.9, 0]}
-                fontSize={0.42}
-                color="#e8f0ff"
-            >
-                {industry[0]}
-            </Text>
-
-            <Text
-                position={[0, 4.35, 0]}
-                fontSize={0.22}
-                maxWidth={5.2}
-                textAlign="center"
-                color="#a7f3d0"
-            >
-                {industry[1]}
-            </Text>
-
-        </group>
+  useFrame((_, delta) => {
+    speed.current = MathUtils.damp(
+      speed.current,
+      hovered.current ? 1.5 : 1,
+      3,
+      delta
     );
+
+    lessonTime.current += delta * speed.current;
+
+    const time = lessonTime.current % 8;
+
+    if (explanation.current) {
+      explanation.current.scale.y = MathUtils.damp(
+        explanation.current.scale.y,
+        time > 2.5 && time < 7.5 ? 1 : 0.001,
+        5,
+        delta
+      );
+    }
+  });
+
+  return (
+    <group
+      position={[8, -3.5, 8]}
+      rotation={[0, Math.PI * 0.75, 0]}
+      onPointerOver={() => {
+        hovered.current = true;
+      }}
+      onPointerOut={() => {
+        hovered.current = false;
+      }}
+    >
+
+      {/* Classroom floor */}
+      <mesh position={[0, 0.1, 0]}>
+        <boxGeometry args={[6.4, 0.2, 5.2]} />
+        <meshStandardMaterial color="#c4b5a5" />
+      </mesh>
+
+      {/* Classroom back wall */}
+      <mesh position={[0, 1.8, -2.5]}>
+        <boxGeometry args={[6.4, 3.2, 0.15]} />
+        <meshStandardMaterial color="#e2e8f0" />
+      </mesh>
+
+      {/* Student desks */}
+      {[-1.8, 0, 1.8].map((x) =>
+        [-0.5, 1.1].map((z) => (
+          <StudentDesk
+            key={`${x}-${z}`}
+            position={[x, 0.2, z]}
+          />
+        ))
+      )}
+
+      {/* Digital smartboard */}
+      <mesh position={[0, 2.1, -2.35]}>
+        <boxGeometry args={[4.8, 1.9, 0.12]} />
+        <meshStandardMaterial color="#17253b" />
+      </mesh>
+
+      <Text
+        position={[0, 2.75, -2.27]}
+        fontSize={0.22}
+        color="#67e8f9"
+      >
+        AI LEARNING ASSISTANT
+      </Text>
+
+      <Text
+        position={[0, 2.3, -2.27]}
+        fontSize={0.23}
+        color="#ffffff"
+      >
+        What is photosynthesis?
+      </Text>
+
+      {/* Automatic AI explanation */}
+      <group
+        ref={explanation}
+        position={[0, 1.75, -2.27]}
+        scale={[1, 0.001, 1]}
+      >
+        <Text
+          fontSize={0.19}
+          maxWidth={4.2}
+          textAlign="center"
+          color="#a7f3d0"
+        >
+          Plants use sunlight, water and carbon
+          dioxide to make food.
+        </Text>
+      </group>
+
+      {/* Original website content */}
+      <Text
+        position={[0, 4.6, 0]}
+        fontSize={0.42}
+        color="#e8f0ff"
+      >
+        {industry[0]}
+      </Text>
+
+      <Text
+        position={[0, 4.05, 0]}
+        fontSize={0.22}
+        maxWidth={5.5}
+        textAlign="center"
+        color="#a7f3d0"
+      >
+        {industry[1]}
+      </Text>
+
+    </group>
+  );
 }

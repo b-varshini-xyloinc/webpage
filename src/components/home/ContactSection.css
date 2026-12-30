@@ -43,3 +43,76 @@
 @media (prefers-reduced-motion: reduce) {
   .contact-details > a { transition: none; }
 }
+/* Immersive Contact Centre */
+
+.home-page[data-immersive] .contact-section {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 40px;
+    padding: 40px;
+    color: #e8f0ff;
+}
+
+.home-page[data-immersive] .contact-details,
+.home-page[data-immersive] .contact-form {
+    background: rgba(8, 15, 30, 0.94);
+    border: 1px solid #475569;
+    border-radius: 16px;
+    padding: 28px;
+}
+
+.home-page[data-immersive] .contact-details h2,
+.home-page[data-immersive] .contact-form h3 {
+    color: #e8f0ff;
+}
+
+.home-page[data-immersive] .contact-details p,
+.home-page[data-immersive] .contact-details small {
+    color: #b8c5d9;
+}
+
+.home-page[data-immersive] .contact-details a {
+    color: #67e8f9;
+}
+
+.home-page[data-immersive] .contact-form label {
+    color: #e2e8f0;
+}
+
+.home-page[data-immersive] .contact-form input,
+.home-page[data-immersive] .contact-form textarea {
+    width: 100%;
+    box-sizing: border-box;
+    background: #182235;
+    border: 1px solid #475569;
+    color: #ffffff;
+    border-radius: 8px;
+}
+
+.home-page[data-immersive] .contact-form input:focus,
+.home-page[data-immersive] .contact-form textarea:focus {
+    outline: 2px solid #67e8f9;
+}
+
+.home-page[data-immersive] .contact-form .button {
+    background: #164e75;
+    border: 1px solid #67e8f9;
+    color: #ffffff;
+}
+
+@media (max-width: 768px) {
+    .home-page[data-immersive] .contact-section {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+        padding: 20px;
+    }
+
+    .home-page[data-immersive] .contact-details,
+    .home-page[data-immersive] .contact-form {
+        padding: 20px;
+        min-width: 0;
+    }
+}

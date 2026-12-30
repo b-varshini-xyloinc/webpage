@@ -99,6 +99,13 @@ function HomePage() {
           onReady={experience.onReady}
           onFailure={experience.onFailure}
           hasEntered={hasEntered}
+          contactProps={{
+    contact,
+    setContact,
+    contactStatus,
+    isSendingContact,
+    submitContact
+}}
           onIntroComplete={() => {
             console.log("Introduction completed");
             setIntroComplete(true);

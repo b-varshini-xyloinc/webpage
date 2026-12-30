@@ -1,6 +1,11 @@
 import IndustryLighting from "./IndustryLighting.jsx";
 import RealEstateStation from "./RealEstateStation.jsx";
 import EdTechStation from "./EdTechStation.jsx";
+import RetailStation from "./RetailStation.jsx";
+import ManufacturingStation from "./ManufacturingStation.jsx";
+import FinanceStation from "./FinanceStation.jsx";
+import HealthcareStation from "./HealthcareStation.jsx";
+import ConsultationEntrance from "./ConsultationEntrance.jsx";
 
 export default function IndustryRoom() {
   return (
@@ -9,6 +14,12 @@ export default function IndustryRoom() {
         <IndustryLighting />
         <RealEstateStation />
         <EdTechStation />
+        <RetailStation />
+        <ManufacturingStation />
+        <FinanceStation />
+        <HealthcareStation />
+        <ConsultationEntrance />
+
 
       {/* Floor */}
       <mesh
@@ -26,17 +37,49 @@ export default function IndustryRoom() {
       </mesh>
 
       {/* Side walls */}
-      {[-13, 13].map((z) => (
-        <mesh key={z} position={[0, 0.5, z]}>
-          <boxGeometry args={[36, 8, 0.3]} />
+      {/* Complete left wall */}
+<mesh position={[0, 0.5, 13]}>
+    <boxGeometry args={[36, 8, 0.3]} />
 
-          <meshStandardMaterial
-            color="#182b29"
-            metalness={0.4}
-            roughness={0.4}
-          />
-        </mesh>
-      ))}
+    <meshStandardMaterial
+        color="#182b29"
+        metalness={0.4}
+        roughness={0.4}
+    />
+</mesh>
+
+{/* Long right wall */}
+<mesh position={[3, 0.5, -13]}>
+    <boxGeometry args={[30, 8, 0.3]} />
+
+    <meshStandardMaterial
+        color="#182b29"
+        metalness={0.4}
+        roughness={0.4}
+    />
+</mesh>
+
+{/* Short right wall */}
+<mesh position={[-17.5, 0.5, -13]}>
+    <boxGeometry args={[1, 8, 0.3]} />
+
+    <meshStandardMaterial
+        color="#182b29"
+        metalness={0.4}
+        roughness={0.4}
+    />
+</mesh>
+
+{/* Wall above doorway */}
+<mesh position={[-14.5, 3.5, -13]}>
+    <boxGeometry args={[5, 2, 0.3]} />
+
+    <meshStandardMaterial
+        color="#182b29"
+        metalness={0.4}
+        roughness={0.4}
+    />
+</mesh>
 
       {/* Back wall */}
       <mesh position={[-18, 0.5, 0]}>

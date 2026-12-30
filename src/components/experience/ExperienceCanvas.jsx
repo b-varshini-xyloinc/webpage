@@ -54,11 +54,42 @@ const labPath = new CatmullRomCurve3([
   // Industry entrance
   new Vector3(-3.5, 0.65, -83.5),
 
+
   // Industry Exhibition Hall
   new Vector3(-9, 0.65, -83.5),
   new Vector3(-15, 0.65, -83.5),
-  new Vector3(-21.5, 0.65, -83.5)
+  new Vector3(-21.5, 0.65, -83.5),
+  new Vector3(-29, 0.65, -83.5),
+  new Vector3(-33, 0.65, -83.5),
 
+  // Gradual right turn
+  new Vector3(-35, 0.65, -85),
+  new Vector3(-36, 0.65, -88),
+  new Vector3(-36, 0.65, -92),
+
+  // Consultation entrance
+  new Vector3(-36, 0.65, -96.5),
+
+
+  // Consultation Room
+  new Vector3(-36, 0.65, -101),
+  new Vector3(-36, 0.65, -106),
+  new Vector3(-36, 0.65, -112),
+  new Vector3(-36, 0.65, -114.5),
+
+  // Smooth right turn
+  new Vector3(-34, 0.65, -116.5),
+  new Vector3(-31, 0.65, -117),
+  new Vector3(-27, 0.65, -117),
+
+  // Contact Centre entrance
+  new Vector3(-24, 0.65, -117),
+
+  // Contact Centre
+  new Vector3(-19, 0.65, -117),
+  new Vector3(-13, 0.65, -117),
+  new Vector3(-7, 0.65, -117),
+  new Vector3(0, 0.65, -117)
 ]);
 
 function World({
@@ -67,7 +98,8 @@ function World({
   onReady,
   onFailure,
   onIntroComplete,
-  hasEntered
+  hasEntered,
+  contactProps
 }) {
   const ready = useRef(false);
   const entrance = useRef(0);
@@ -326,7 +358,7 @@ function World({
     world.pointerY = MathUtils.damp(world.pointerY, pointer.y, 5, delta);
 
     const labTravel = MathUtils.clamp(
-      travel / 0.65,
+      travel,
       0,
       1
     );
@@ -392,6 +424,20 @@ function World({
       }
     }
     camera.position.copy(cameraPosition);
+    const contactReady =
+      entrance.current >= 0.999 &&
+      cameraPosition.x >= -19 &&
+      cameraPosition.x <= 2 &&
+      Math.abs(cameraPosition.z + 117) < 3;
+
+    const page = pageRef.current;
+
+    if (page) {
+      page.toggleAttribute(
+        "data-contact-ready",
+        contactReady
+      );
+    }
 
     if (entrance.current < 0.999) {
       camera.lookAt(0, 0.5, -32);
@@ -481,11 +527,11 @@ function World({
       motion={motion}
       compact={compact}
       hasEntered={hasEntered}
+      contactProps={contactProps}
     />
   );
 
 }
-
 
 export default function ExperienceCanvas({
   pageRef,
@@ -493,9 +539,10 @@ export default function ExperienceCanvas({
   onReady,
   onFailure,
   onIntroComplete,
-  hasEntered
-
+  hasEntered,
+  contactProps
 }) {
+
   const [smallScreen, setSmallScreen] = useState(() => window.matchMedia("(max-width: 760px)").matches);
   const [lowerQuality, setLowerQuality] = useState(false);
   const compact = smallScreen || lowerQuality;
@@ -525,6 +572,8 @@ export default function ExperienceCanvas({
         onFailure={onFailure}
         onIntroComplete={onIntroComplete}
         hasEntered={hasEntered}
+        contactProps={contactProps}
+
       />
       {!compact && (
         <EffectComposer multisampling={0}>

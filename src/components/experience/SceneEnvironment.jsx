@@ -8,6 +8,9 @@ import CinematicPortal from "./CinematicPortal.jsx";
 import InnovationLab from "./rooms/lab/InnovationLab.jsx";
 import SolutionsRoom from "./rooms/solutions/SolutionsRoom.jsx";
 import IndustryRoom from "./rooms/industry/IndustryRoom.jsx";
+import ConsultationRoom from "./rooms/consultation/ConsultationRoom.jsx";
+import ContactRoom from "./rooms/contact/ContactRoom.jsx";
+
 
 const surfaceVertex = `
   varying vec2 vUv;
@@ -199,9 +202,10 @@ function networkCoordinates(positions, seeds, count) {
 export function SceneEnvironment({
   motion,
   compact,
-  hasEntered
+  hasEntered,
+  contactProps
+
 }) {
-  const atmosphere = useRef(null);
   const particleMaterial = useRef(null);
   const networkMaterial = useRef(null);
   const rim = useRef(null);
@@ -215,11 +219,7 @@ export function SceneEnvironment({
   const facetCount = compact ? 3 : 7;
   const { positions, seeds } = useMemo(() => particleCoordinates(count), [count]);
   const network = useMemo(() => networkCoordinates(positions, seeds, count), [positions, seeds, count]);
-  const atmosphereUniforms = useMemo(() => ({
-    uTime: { value: 0 },
-    uTravel: { value: 0 },
-    uPointer: { value: new Vector2() }
-  }), []);
+
   const particleUniforms = useMemo(() => ({
     uTime: { value: 0 },
     uDpr: { value: 1 },
@@ -233,55 +233,19 @@ export function SceneEnvironment({
     uColor: { value: new Color() }
   }), []);
 
-  useFrame(({ clock, gl }, delta) => {
+
+  useFrame(({ clock }) => {
     const time = clock.elapsedTime;
-    const { pointerX, pointerY, travel } = motion.current;
-    atmosphere.current.uniforms.uTime.value = time;
-    atmosphere.current.uniforms.uTravel.value = travel;
-    atmosphere.current.uniforms.uPointer.value.set(pointerX, pointerY);
-    const uniforms = particleMaterial.current.uniforms;
-    uniforms.uTime.value = time;
-    uniforms.uDpr.value = gl.getPixelRatio();
-    uniforms.uPointer.value.set(pointerX, pointerY);
-    uniforms.uColor.value.copy(colors[0]).lerp(colors[1], Math.sin(travel * Math.PI));
-    const lineUniforms = networkMaterial.current.uniforms;
-    lineUniforms.uTime.value = time;
-    lineUniforms.uTravel.value = travel;
-    lineUniforms.uPointer.value.set(pointerX, pointerY);
-    lineUniforms.uColor.value.copy(colors[0]).lerp(colors[1], Math.sin(travel * Math.PI));
-    rim.current.position.set(Math.cos(time * 0.45) * 6, 2.3 + pointerY, 1.5);
+    const { pointerY } = motion.current;
 
-    const open = Math.sin(travel * Math.PI);
-    for (let index = 0; index < 8; index += 1) {
-      const side = index % 2 === 0 ? -1 : 1;
-      const row = Math.floor(index / 2);
-      strut.position.set(side * (5.2 + row * 0.86 + open * 1.7), 0.3, -3 - row * 2.3);
-      strut.rotation.set(0, side * 0.17, side * (0.1 + open * 0.19));
-      strut.scale.set(0.09, 5.5 - row * 0.55, 0.11);
-      strut.updateMatrix();
-      structure.current.setMatrixAt(index, strut.matrix);
-    }
-    structure.current.instanceMatrix.needsUpdate = true;
-
-    for (let index = 0; index < facetCount; index += 1) {
-      const side = index % 2 === 0 ? -1 : 1;
-      const row = Math.floor(index / 2);
-      const phase = time * 0.24 + index * 1.9;
-      facetTransform.position.set(
-        side * (4.4 + row * 0.56) + pointerX * 0.16,
-        Math.sin(phase) * 2.6 + pointerY * 0.18,
-        -1.6 - row * 2.8
+    if (rim.current) {
+      rim.current.position.set(
+        Math.cos(time * 0.45) * 6,
+        2.3 + pointerY,
+        1.5
       );
-      facetTransform.rotation.set(phase * 0.38, phase * 0.7, phase * 0.24);
-      facetTransform.scale.setScalar(0.2 + (0.5 + 0.5 * Math.sin(phase * 1.3)) * 0.12);
-      facetTransform.updateMatrix();
-      facets.current.setMatrixAt(index, facetTransform.matrix);
     }
-    facets.current.instanceMatrix.needsUpdate = true;
-    hologram.current.position.set(5.5 + pointerX * 0.14, 1.8 + Math.sin(time * 0.3) * 0.32, -5.8);
-    hologram.current.rotation.set(0.9 + pointerY * 0.08, time * 0.08 + travel * 0.7, 0.15 + pointerX * 0.1);
   });
-
   return (
     <>
       <WelcomeLobby
@@ -293,6 +257,9 @@ export function SceneEnvironment({
       <InnovationLab />
       <SolutionsRoom />
       <IndustryRoom />
+      <ConsultationRoom />
+      <ContactRoom contactProps={contactProps} />
+
       <color attach="background" args={["#03050b"]} />
       <fogExp2 attach="fog" args={["#080b20", 0.045]} />
       <ambientLight intensity={0.46} />
@@ -305,10 +272,7 @@ export function SceneEnvironment({
         <Lightformer intensity={2.1} color="#6b7dfe" position={[-4, 1, 2]} rotation={[0, -1.15, 0]} scale={[5, 4, 1]} />
         <Lightformer intensity={2.2} color="#a175ff" position={[3, 2, -4]} rotation={[0, Math.PI, 0]} scale={[4, 5, 1]} />
       </Environment>
-      <mesh position={[0, 0, -17]} visible={false}>
-        <planeGeometry args={[75, 54]} />
-        <shaderMaterial ref={atmosphere} vertexShader={surfaceVertex} fragmentShader={atmosphereFragment} uniforms={atmosphereUniforms} depthWrite={false} />
-      </mesh>
+
       {/* <Grid
         position={[0, -3.5, -3]}
         args={[28, 27]}

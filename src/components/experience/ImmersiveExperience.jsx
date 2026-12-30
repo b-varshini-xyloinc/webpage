@@ -50,12 +50,12 @@ export function useAutomaticExperience() {
 
   const canRender = available && !failed;
   return {
-  checked,
-  canRender,
-  ready: canRender && ready,
-  onFailure: () => setFailed(true),
-  onReady: setReady
-};
+    checked,
+    canRender,
+    ready: canRender && ready,
+    onFailure: () => setFailed(true),
+    onReady: setReady
+  };
 }
 
 
@@ -64,8 +64,8 @@ export default function ImmersiveExperience({
   onReady,
   onFailure,
   onIntroComplete,
-  hasEntered
-
+  hasEntered,
+  contactProps
 }) {
   const [visible, setVisible] = useState(!document.hidden);
 
@@ -87,7 +87,7 @@ export default function ImmersiveExperience({
   }, [pageRef]);
 
   return (
-    <div className="immersive-canvas" aria-hidden="true">
+    <div className="immersive-canvas">
       <SceneBoundary onFailure={onFailure}>
         <Suspense fallback={null}>
           <ExperienceCanvas
@@ -97,6 +97,7 @@ export default function ImmersiveExperience({
             onFailure={onFailure}
             onIntroComplete={onIntroComplete}
             hasEntered={hasEntered}
+            contactProps={contactProps}
           />
 
         </Suspense>
