@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { saveLead } from "../services/leadService.js";
 import { useSolutions } from "../providers/SolutionsProvider.jsx";
-
+import RequestPage from "./RequestPage.jsx";
 import "./HomePage.css";
 import "../components/common/Typography.css";
 
@@ -28,6 +29,36 @@ function HomePage() {
     const experience = useAutomaticExperience();
 
     const [entered, setEntered] = useState(false);
+    const [showContact, setShowContact] = useState(false);
+    const [showBooking, setShowBooking] = useState(false);
+    useEffect(() => {
+    function openBooking() {
+        setShowBooking(true);
+    }
+
+    window.addEventListener("ai-open-booking", openBooking);
+
+    return () => {
+        window.removeEventListener("ai-open-booking", openBooking);
+    };
+}, []);
+    useEffect(() => {
+        function updateContactVisibility(event) {
+            setShowContact(event.detail === true);
+        }
+
+        window.addEventListener(
+            "ai-contact-visibility",
+            updateContactVisibility
+        );
+
+        return () => {
+            window.removeEventListener(
+                "ai-contact-visibility",
+                updateContactVisibility
+            );
+        };
+    }, []);
 
     const [contact, setContact] = useState({
         name: "",
@@ -50,28 +81,14 @@ function HomePage() {
         };
     }, [experience.ready]);
 
-    async function submitContact(event) {
+    function submitContact(event) {
         event.preventDefault();
 
         setIsSendingContact(true);
         setContactStatus("");
 
         try {
-            const response = await fetch("/api/leads", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(contact)
-            });
-
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    result.error || "Could not send your message."
-                );
-            }
+            const result = saveLead(contact);
 
             setContactStatus(result.message);
 
@@ -121,7 +138,7 @@ function HomePage() {
                                 </small>
                             </div>
 
-                            
+
                         </>
                     ) : (
                         <div className="journey-instructions">
@@ -132,12 +149,12 @@ function HomePage() {
                     )}
 
                 </div>
-                ) : experience.checked && !experience.canRender ? (
-    <>
-        <SiteHeader />
+            ) : experience.checked && !experience.canRender ? (
+                <>
+                    <SiteHeader />
 
-        <HeroSection introComplete={true} />
-            
+                    <HeroSection introComplete={true} />
+
                     <BenefitsSection />
 
                     <SolutionsSection solutions={solutions} />
@@ -164,6 +181,32 @@ function HomePage() {
                     XYLO4AI
                 </div>
             )}
+            {experience.ready && entered && showContact && (
+                <div
+                    className="immersive-contact-overlay"
+                    onWheel={event => event.stopPropagation()}
+                    onPointerDown={event => event.stopPropagation()}
+                    onPointerMove={event => event.stopPropagation()}
+                    onPointerUp={event => event.stopPropagation()}
+                    onKeyDown={event => event.stopPropagation()}
+                >
+                    <ContactSection
+                        contact={contact}
+                        setContact={setContact}
+                        contactStatus={contactStatus}
+                        isSendingContact={isSendingContact}
+                        submitContact={submitContact}
+                    />
+                </div>
+            )}
+
+            {showBooking && (
+    <div className="ai-booking-overlay">
+        <RequestPage
+            onClose={() => setShowBooking(false)}
+        />
+    </div>
+)}
         </main>
     );
 }

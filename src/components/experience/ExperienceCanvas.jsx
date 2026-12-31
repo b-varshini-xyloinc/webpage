@@ -37,7 +37,6 @@ function World({
 }) {
   const ready = useRef(false);
   const transition = useRef(0);
-
   const currentDistance = useRef(0);
 
   const startPosition = useRef(new Vector3());
@@ -60,7 +59,6 @@ function World({
 
     function contextLost(event) {
       event.preventDefault();
-
       callbacks.current.onFailure?.();
     }
 
@@ -77,29 +75,29 @@ function World({
     };
   }, [gl]);
 
-  // Internal travel, not webpage scrolling
   useEffect(() => {
     const page = pageRef.current;
 
     if (!page) return;
 
     function travel(event) {
+      if (document.querySelector(".ai-booking-overlay")) {
+    return;
+}
       if (
         event.target.closest?.(
-          "button, a, input, textarea, select, dialog"
+          "button, a, input, textarea, select, dialog, .immersive-contact-overlay, .ai-service-details, .ai-final-footer"
         )
       ) return;
 
+      if (document.querySelector("dialog[open]")) return;
       event.preventDefault();
 
       if (!journeyState.entered) return;
 
       const multiplier =
-        event.deltaMode === 1
-          ? 16
-          : event.deltaMode === 2
-            ? 600
-            : 1;
+        event.deltaMode === 1 ? 16 :
+          event.deltaMode === 2 ? 600 : 1;
 
       journeyState.travel = MathUtils.clamp(
         journeyState.travel +
@@ -114,10 +112,7 @@ function World({
     });
 
     return () => {
-      page.removeEventListener(
-        "wheel",
-        travel
-      );
+      page.removeEventListener("wheel", travel);
     };
   }, [pageRef]);
 
@@ -138,23 +133,25 @@ function World({
       tangent.current
     );
 
-    camera.position.copy(
-      targetPosition.current
-    );
+    camera.position.copy(targetPosition.current);
 
     lookTarget.current
       .copy(camera.position)
-      .addScaledVector(
-        tangent.current,
-        6
-      );
+      .addScaledVector(tangent.current, 8);
 
     camera.lookAt(lookTarget.current);
 
-    // Continuous cinematic banking
+    // Banking only while travelling through tunnel
+    const banking = MathUtils.smoothstep(
+      camera.position.z,
+      -65,
+      -35
+    );
+
     camera.rotateZ(
-      Math.sin(progress * Math.PI * 5)
+      Math.sin(progress * Math.PI * 8)
       * 0.035
+      * banking
     );
   }
 
@@ -163,15 +160,13 @@ function World({
 
     if (!ready.current) {
       ready.current = true;
-
       callbacks.current.onReady?.(true);
     }
 
-    // Initial brain view
-    if (
-      !journeyState.entering &&
-      !journeyState.entered
-    ) {
+    // Brain welcome view
+    if (!journeyState.entering &&
+      !journeyState.entered) {
+
       camera.position.x = MathUtils.damp(
         camera.position.x,
         pointer.x * 0.25,
@@ -198,11 +193,10 @@ function World({
       return;
     }
 
-    // Automatic entrance
-    if (
-      journeyState.entering &&
-      !journeyState.entered
-    ) {
+    // Automatic cinematic entrance
+    if (journeyState.entering &&
+      !journeyState.entered) {
+
       if (transition.current === 0) {
         startPosition.current.copy(
           camera.position
@@ -216,20 +210,18 @@ function World({
 
       const progress = transition.current;
 
-      // Fast processor approach
+      // Approach internal processor
       if (progress < 0.10) {
         const t = progress / 0.10;
 
-        targetPosition.current.set(
-          0,
-          0,
-          0
-        );
+        const eased = t * t * (3 - 2 * t);
+
+        targetPosition.current.set(0, 0, 0);
 
         camera.position.lerpVectors(
           startPosition.current,
           targetPosition.current,
-          t
+          eased
         );
 
         camera.lookAt(0, 0, -6);
@@ -243,19 +235,20 @@ function World({
         1
       );
 
-      // Smooth travel and gradual stopping
+      // Travel quickly, then smoothly decelerate
       const eased = t + t ** 4 - t ** 5;
 
       currentDistance.current =
         arrivalDistance * eased;
+
       updateCamera(
         camera,
         currentDistance.current
       );
 
+      // Complete only after reaching the universe
       if (progress >= 1) {
-        currentDistance.current =
-          arrivalDistance;
+        currentDistance.current = arrivalDistance;
 
         journeyState.entering = false;
         journeyState.entered = true;
@@ -263,14 +256,13 @@ function World({
 
         document.body.style.cursor = "";
 
-        callbacks.current
-          .onIntroComplete?.();
+        callbacks.current.onIntroComplete?.();
       }
 
       return;
     }
 
-    // Continue on the SAME curved path
+    // Continue travelling inside the digital universe
     const destination =
       arrivalDistance + journeyState.travel;
 
@@ -288,9 +280,7 @@ function World({
 
   }, -1);
 
-  return (
-    <SceneEnvironment compact={compact} />
-  );
+  return <SceneEnvironment compact={compact} />;
 }
 
 export default function ExperienceCanvas({
@@ -310,8 +300,7 @@ export default function ExperienceCanvas({
       ).matches
     );
 
-  const compact =
-    smallScreen || lowerQuality;
+  const compact = smallScreen || lowerQuality;
 
   useEffect(() => {
     const query = window.matchMedia(
@@ -322,16 +311,10 @@ export default function ExperienceCanvas({
       setSmallScreen(query.matches);
     }
 
-    query.addEventListener(
-      "change",
-      update
-    );
+    query.addEventListener("change", update);
 
     return () => {
-      query.removeEventListener(
-        "change",
-        update
-      );
+      query.removeEventListener("change", update);
     };
   }, []);
 
@@ -340,14 +323,12 @@ export default function ExperienceCanvas({
       eventSource={pageRef}
       eventPrefix="client"
       dpr={compact ? 1 : [1, 1.45]}
-      frameloop={
-        visible ? "always" : "never"
-      }
+      frameloop={visible ? "always" : "never"}
       camera={{
         position: [0, 0, 9],
         fov: 65,
         near: 0.03,
-        far: 250
+        far: 300
       }}
       gl={{
         antialias: !compact,
@@ -358,9 +339,7 @@ export default function ExperienceCanvas({
         <PerformanceMonitor
           iterations={6}
           ms={400}
-          onDecline={() =>
-            setLowerQuality(true)
-          }
+          onDecline={() => setLowerQuality(true)}
         />
       )}
 

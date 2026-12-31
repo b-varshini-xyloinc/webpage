@@ -1,0 +1,22 @@
+[
+    {
+        "icon": "sales",
+        "title": "More Sales",
+        "text": "AI-powered lead generation and qualification systems that work 24/7."
+    },
+    {
+        "icon": "automation",
+        "title": "Less Workload",
+        "text": "Automate repetitive tasks and free your team for strategic work."
+    },
+    {
+        "icon": "growth",
+        "title": "Faster Growth",
+        "text": "Scale operations without scaling headcount using intelligent automation."
+    },
+    {
+        "icon": "insights",
+        "title": "Smarter Decisions",
+        "text": "Get data-driven insights and predictive analytics at your fingertips."
+    }
+]

@@ -1,0 +1,89 @@
+.ai-service-details {
+    position: absolute;
+    bottom: 110px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    width: min(620px, 90vw);
+    box-sizing: border-box;
+    padding: 22px;
+
+    background: #081321f5;
+    border: 1px solid #4388bc66;
+    border-radius: 12px;
+
+    color: #ffffff;
+    pointer-events: auto;
+    touch-action: auto;
+}
+
+.ai-service-details h3 {
+    margin: 0 30px 10px 0;
+    color: #67e8f9;
+    font-size: 20px;
+}
+
+.ai-service-details p {
+    color: #dce6f2;
+    line-height: 1.6;
+    margin: 0 0 16px;
+}
+
+.ai-service-close {
+    position: absolute;
+    top: 12px;
+    right: 15px;
+
+    background: transparent;
+    border: none;
+    color: white;
+    font-size: 25px;
+    cursor: pointer;
+}
+
+.ai-service-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ai-service-actions button {
+    padding: 10px 16px;
+    border: 1px solid #4388bc;
+    border-radius: 7px;
+    background: #102235;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+.ai-service-actions button:hover {
+    background: #164e75;
+}
+
+.ai-service-details .estimator {
+    color: #ffffff;
+    background: #101c2b;
+    border: 1px solid #4388bc;
+    border-radius: 12px;
+    max-width: 90vw;
+    max-height: 85dvh;
+    overflow: auto;
+    pointer-events: auto;
+}
+
+.ai-service-details .estimator::backdrop {
+    background: #03050bcc;
+}
+
+.ai-service-details .estimator input {
+    accent-color: #22d3ee;
+    pointer-events: auto;
+    touch-action: auto;
+}
+
+@media (max-width: 760px) {
+    .ai-service-details {
+        bottom: 145px;
+        padding: 16px;
+    }
+}

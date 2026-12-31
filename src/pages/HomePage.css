@@ -343,3 +343,307 @@
 body:has(.home-page[data-immersive]) {
     overflow: hidden;
 }
+.immersive-contact-overlay {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: min(1100px, 92vw);
+    max-height: 75dvh;
+
+    z-index: 1000;
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    pointer-events: auto;
+    touch-action: auto;
+    user-select: text;
+
+    background: #101827;
+    border: 1px solid #4388bc66;
+    border-radius: 16px;
+}
+
+.immersive-contact-overlay .contact-section {
+    margin: 0;
+    padding: 30px;
+    background: transparent;
+    color: #ffffff;
+}
+
+.immersive-contact-overlay h2,
+.immersive-contact-overlay h3,
+.immersive-contact-overlay p,
+.immersive-contact-overlay label,
+.immersive-contact-overlay a,
+.immersive-contact-overlay small {
+    color: #e8f0ff;
+}
+
+.immersive-contact-overlay input,
+.immersive-contact-overlay textarea {
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    background: #172235;
+    caret-color: #ffffff;
+    pointer-events: auto;
+    user-select: text;
+    touch-action: auto;
+    cursor: text;
+}
+
+@media (max-width: 760px) {
+    .immersive-contact-overlay .contact-section {
+        padding: 20px;
+    }
+}
+/* Clean immersive contact destination */
+
+.immersive-contact-overlay {
+    top: 50%;
+    width: min(1200px, 94vw);
+    max-height: none;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+
+    overflow: visible;
+}
+
+.immersive-contact-overlay .contact-section {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    margin: 0;
+    padding: 20px;
+}
+
+.immersive-contact-overlay .contact-form {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.immersive-contact-overlay .contact-details {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.immersive-contact-overlay input,
+.immersive-contact-overlay textarea {
+    background: #101c2be6;
+    border: 1px solid #4388bc80;
+    color: #ffffff;
+}
+
+@media (max-width: 760px), (max-height: 650px) {
+    .immersive-contact-overlay {
+        top: 45%;
+        max-height: 75dvh;
+        overflow-y: auto;
+    }
+}
+.ai-booking-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    background: #03050b80;
+    backdrop-filter: blur(6px);
+
+    overflow-y: auto;
+    pointer-events: auto;
+}
+
+.ai-booking-overlay .request-page {
+    background: transparent;
+    min-height: 100dvh;
+}
+
+.booking-close {
+    display: block;
+    margin: 25px 0 25px auto;
+    padding: 10px 20px;
+
+    background: #101c2b;
+    border: 1px solid #4388bc;
+    border-radius: 8px;
+
+    color: white;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+.booking-close:hover {
+    background: #164e75;
+}
+/* Consistent AI form theme */
+
+.home-page[data-immersive] {
+    --purple: #0891b2;
+    --pink: #38bdf8;
+    color-scheme: dark;
+}
+
+.home-page[data-immersive] .button {
+    background: #164e75;
+    background-image: none;
+    color: #ffffff;
+    border: 1px solid #4388bc;
+    box-shadow: none;
+}
+
+.home-page[data-immersive] .button:hover {
+    background: #0369a1;
+    box-shadow: 0 0 15px #22d3ee30;
+}
+
+.home-page .ai-booking-overlay input,
+.home-page .ai-booking-overlay select,
+.home-page .ai-booking-overlay textarea,
+.home-page .immersive-contact-overlay input,
+.home-page .immersive-contact-overlay textarea {
+    background: #101c2b;
+    background-image: none;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    border: 1px solid #4388bc80;
+    caret-color: #67e8f9;
+    color-scheme: dark;
+}
+
+.home-page .ai-booking-overlay .request-form {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.home-page .ai-booking-overlay .request-wizard {
+    background: #0b1522;
+    border: 1px solid #4388bc55;
+    box-shadow: none;
+}
+/* AI booking and contact corrections */
+
+.home-page[data-immersive] {
+    --purple: #0891b2;
+    --pink: #38bdf8;
+    color-scheme: dark;
+}
+
+/* Hide consultation while booking is open */
+
+.home-page:has(.ai-booking-overlay)
+.ai-consultation-panel,
+
+.home-page:has(.ai-booking-overlay)
+.universe-navigation {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+/* Booking overlay */
+
+.home-page .ai-booking-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #03050bc9;
+    backdrop-filter: blur(8px);
+
+    overflow: auto;
+    pointer-events: auto;
+}
+
+/* Booking content */
+
+.home-page .ai-booking-overlay .request-page {
+    width: 100%;
+    min-height: 0;
+    padding: 20px 6vw;
+    background: transparent;
+    animation: none;
+}
+
+.home-page .ai-booking-overlay .request-content {
+    margin: 15px auto 0;
+    gap: 40px;
+}
+
+.home-page .ai-booking-overlay .request-wizard {
+    background: #0b1522;
+    border: 1px solid #4388bc55;
+    box-shadow: none;
+}
+
+.home-page .ai-booking-overlay .request-form {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+/* Dark input boxes */
+
+.home-page .ai-booking-overlay input,
+.home-page .ai-booking-overlay select,
+.home-page .ai-booking-overlay textarea,
+.home-page .immersive-contact-overlay input,
+.home-page .immersive-contact-overlay textarea {
+    background: #101c2b !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff;
+    border: 1px solid #4388bc80;
+    caret-color: #67e8f9;
+    color-scheme: dark;
+}
+
+/* Remove pink buttons */
+
+.home-page[data-immersive] .button {
+    background: #164e75 !important;
+    background-image: none !important;
+    color: #ffffff !important;
+    border: 1px solid #4388bc;
+    box-shadow: none;
+}
+
+.home-page[data-immersive] .button:hover {
+    background: #0369a1 !important;
+    box-shadow: 0 0 15px #22d3ee30;
+}
+
+.home-page .ai-booking-overlay .request-stepper {
+    background: #101c2b;
+}
+
+.home-page .ai-booking-overlay .request-stepper
+li.active > span,
+
+.home-page .ai-booking-overlay .request-stepper
+li.complete > span {
+    background: #164e75;
+    border-color: #67e8f9;
+}
+
+/* Smaller screens */
+
+@media (max-width: 760px), (max-height: 650px) {
+    .home-page .ai-booking-overlay {
+        align-items: flex-start;
+    }
+
+    .home-page .ai-booking-overlay .request-content {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}

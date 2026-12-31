@@ -1,35 +1,7 @@
-export const benefits = [
-  {
-    icon: "sales",
-    title: "More Sales",
-    text: "AI-powered lead generation and qualification systems that work 24/7."
-  },
-  {
-    icon: "automation",
-    title: "Less Workload",
-    text: "Automate repetitive tasks and free your team for strategic work."
-  },
-  {
-    icon: "growth",
-    title: "Faster Growth",
-    text: "Scale operations without scaling headcount using intelligent automation."
-  },
-  {
-    icon: "insights",
-    title: "Smarter Decisions",
-    text: "Get data-driven insights and predictive analytics at your fingertips."
-  }
-];
+import benefits from "./benefits.json";
+import industries from "./industries.json";
 
-export const industries = [
-  ["Real Estate", "Lead bots, site visit booking, CRM AI"],
-  ["EdTech", "Student support, doubt bots, sales AI"],
-  ["E-commerce", "Order support, AI marketing"],
-  ["Manufacturing", "Demand forecasting, inventory AI"],
-  ["Finance", "Report automation, risk AI"],
-  ["Healthcare", "Appointment AI, patient support"]
-];
-
+export { benefits, industries };
 export const requestSteps = ["Business", "Challenge", "Contact"];
 
 export const initialRequestRobots = [

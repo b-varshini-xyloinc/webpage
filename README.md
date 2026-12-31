@@ -8,12 +8,12 @@ Use Node.js 22 or 24 and npm. From the project root, install the locked dependen
 
 ```sh
 npm ci
-npm run server
 ```
 
 In a second terminal, start Vite.
 
 ```sh
+npm install
 npm run dev
 ```
 

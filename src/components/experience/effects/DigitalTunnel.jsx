@@ -7,265 +7,195 @@ import {
     TubeGeometry,
     Object3D,
     BackSide,
-    Quaternion,
-    MathUtils
+    Quaternion
 } from "three";
 
 import { journeyState } from "../interactions/journeyState.js";
 
-// One continuous path for the entire journey
-export const tunnelPath = new CatmullRomCurve3([
+// Physical tunnel path
+const entrancePath = new CatmullRomCurve3([
     new Vector3(0, 0, 0),
     new Vector3(0, 0, -6),
     new Vector3(3, 1, -13),
     new Vector3(5, 2, -20),
     new Vector3(1, -1, -28),
     new Vector3(-4, -2, -35),
-    new Vector3(-2, 1, -42),
-    new Vector3(0, 0, -48),
-
-    // Continuous digital universe
-    new Vector3(3, 1, -58),
-    new Vector3(6, 2, -70),
-    new Vector3(2, 0, -82),
-    new Vector3(-5, -1, -95),
-    new Vector3(0, 0, -110),
-    new Vector3(0, 0, -125)
+    new Vector3(-2, 0, -42),
+    new Vector3(0, 0, -48)
 ]);
+// Complete camera journey
+export const tunnelPath = new CatmullRomCurve3([
+    ...entrancePath.points,
+
+    new Vector3(0, 0, -60),
+    new Vector3(0, 0, -80),
+    new Vector3(0, 0, -100),
+    new Vector3(0, 0, -115),
+    new Vector3(0, 0, -140),
+    new Vector3(5, 1, -160),
+    new Vector3(8, 2, -185),
+    new Vector3(0, 0, -210),
+    new Vector3(0, 0, -240),
+    new Vector3(0, 0, -260),
+    new Vector3(0, 0, -290),
+    new Vector3(0, 0, -320),
+    new Vector3(0, 0, -350),
+    new Vector3(0, 0, -380),
+    new Vector3(0, 0, -410),
+    new Vector3(0, 0, -440),
+    new Vector3(0, 0, -470)
+]);
+
+tunnelPath.arcLengthDivisions = 2000;
+tunnelPath.updateArcLengths();
 
 export const journeyLength = tunnelPath.getLength();
 
-export const arrivalDistance = journeyLength - 20;
+// Find the arrival point near Z = -100
+function findArrivalDistance() {
+    let closestDistance = Infinity;
+    let arrival = 0;
 
-const wallEnd = 0.46;
+    for (let i = 0; i <= 1000; i++) {
+        const t = i / 1000;
+        const point = tunnelPath.getPointAt(t);
 
-function getRadius(t) {
-    const expansion = MathUtils.smoothstep(
-        t,
-        0.25,
-        0.52
-    );
+        const distance = Math.abs(point.z + 100);
 
-    return 3.2 + expansion * 7;
+        if (distance < closestDistance) {
+            closestDistance = distance;
+            arrival = t * journeyLength;
+        }
+    }
+
+    return arrival;
 }
+
+export const arrivalDistance = findArrivalDistance();
 
 export default function DigitalTunnel({ compact }) {
     const tunnel = useRef(null);
     const signals = useRef(null);
 
-    const count = compact ? 90 : 220;
-    const strands = compact ? 12 : 24;
+    const count = compact ? 60 : 140;
+    const strands = compact ? 8 : 16;
 
     const dummy = useMemo(() => new Object3D(), []);
     const point = useMemo(() => new Vector3(), []);
     const tangent = useMemo(() => new Vector3(), []);
     const axis = useMemo(() => new Vector3(0, 1, 0), []);
 
-    // Enclosed tunnel with a gradually widening exit
-    const tunnelGeometry = useMemo(() => {
-        const wallPoints = [];
-
-        for (let i = 0; i <= 100; i++) {
-            wallPoints.push(
-                tunnelPath.getPointAt(
-                    (i / 100) * wallEnd
-                )
-            );
-        }
-
-        const wallPath = new CatmullRomCurve3(
-            wallPoints
+    // Solid metallic tunnel wall
+    const wallGeometry = useMemo(() => {
+        return new TubeGeometry(
+            entrancePath,
+            180,
+            3.4,
+            compact ? 24 : 48,
+            false
         );
+    }, [compact]);
 
+    // Electrical cables inside the tunnel only
+    const cables = useMemo(() => {
         const segments = 160;
-        const radialSegments = compact ? 16 : 32;
 
-        const geometry = new TubeGeometry(
-            wallPath,
+        const frames = entrancePath.computeFrenetFrames(
             segments,
-            3.2,
-            radialSegments,
             false
         );
 
-        const positions =
-            geometry.attributes.position;
+        return Array.from({ length: strands }, (_, index) => {
+            const points = [];
 
-        for (let i = 0; i <= segments; i++) {
-            const t = i / segments;
+            for (let i = 0; i <= segments; i++) {
+                const t = i / segments;
 
-            const center =
-                wallPath.getPointAt(t);
+                const center = entrancePath.getPointAt(t);
 
-            const radius =
-                getRadius(t * wallEnd);
+                const angle =
+                    index / strands * Math.PI * 2 +
+                    t * Math.PI * 0.5;
 
-            const expansion = radius / 3.2;
-
-            for (
-                let j = 0;
-                j <= radialSegments;
-                j++
-            ) {
-                const index =
-                    i * (radialSegments + 1) + j;
-
-                positions.setXYZ(
-                    index,
-                    center.x +
-                    (positions.getX(index) - center.x)
-                    * expansion,
-
-                    center.y +
-                    (positions.getY(index) - center.y)
-                    * expansion,
-
-                    center.z +
-                    (positions.getZ(index) - center.z)
-                    * expansion
+                center.addScaledVector(
+                    frames.normals[i],
+                    Math.cos(angle) * 3.18
                 );
+
+                center.addScaledVector(
+                    frames.binormals[i],
+                    Math.sin(angle) * 3.18
+                );
+
+                points.push(center);
             }
-        }
 
-        positions.needsUpdate = true;
-
-        geometry.computeVertexNormals();
-        geometry.computeBoundingSphere();
-
-        return geometry;
-    }, [compact]);
-
-    // Electric pathways continue beyond the tunnel
-    const curves = useMemo(() => {
-        const segments = 180;
-
-        const frames =
-            tunnelPath.computeFrenetFrames(
-                segments,
-                false
-            );
-
-        return Array.from(
-            { length: strands },
-            (_, index) => {
-                const points = [];
-
-                for (
-                    let i = 0;
-                    i <= segments;
-                    i++
-                ) {
-                    const t = i / segments;
-
-                    const center =
-                        tunnelPath.getPointAt(t);
-
-                    const angle =
-                        index / strands * Math.PI * 2
-                        + t * Math.PI * 2;
-
-                    const radius =
-                        getRadius(t) - 0.18;
-
-                    center.addScaledVector(
-                        frames.normals[i],
-                        Math.cos(angle) * radius
-                    );
-
-                    center.addScaledVector(
-                        frames.binormals[i],
-                        Math.sin(angle) * radius
-                    );
-
-                    points.push(center);
-                }
-
-                return new CatmullRomCurve3(points);
-            }
-        );
+            return new CatmullRomCurve3(points);
+        });
     }, [strands]);
 
-    const geometries = useMemo(() => {
-        return curves.map((curve) =>
+    const cableGeometries = useMemo(() => {
+        return cables.map((curve) =>
             new TubeGeometry(
                 curve,
-                compact ? 120 : 220,
-                0.025,
+                compact ? 100 : 180,
+                0.035,
                 5,
                 false
             )
         );
-    }, [curves, compact]);
+    }, [cables, compact]);
 
-    // Metallic frames gradually expand
-    const frames = useMemo(() => {
-        return Array.from(
-            { length: 25 },
-            (_, index) => {
-                const t =
-                    (index / 24) * 0.43;
+    // Structural supports
+    const supports = useMemo(() => {
+        return Array.from({ length: 24 }, (_, index) => {
+            const t = index / 23;
 
-                const position =
-                    tunnelPath.getPointAt(t);
+            const position = entrancePath.getPointAt(t);
+            const direction = entrancePath.getTangentAt(t);
 
-                const direction =
-                    tunnelPath.getTangentAt(t);
+            const quaternion =
+                new Quaternion().setFromUnitVectors(
+                    new Vector3(0, 0, 1),
+                    direction
+                );
 
-                const quaternion =
-                    new Quaternion()
-                        .setFromUnitVectors(
-                            new Vector3(0, 0, 1),
-                            direction
-                        );
-
-                const radius = getRadius(t);
-
-                return {
-                    position,
-                    quaternion,
-                    scale: radius / 3.2
-                };
-            }
-        );
+            return { position, quaternion };
+        });
     }, []);
 
     useEffect(() => {
-        return () => tunnelGeometry.dispose();
-    }, [tunnelGeometry]);
+        return () => wallGeometry.dispose();
+    }, [wallGeometry]);
 
     useEffect(() => {
         return () => {
-            geometries.forEach((geometry) => {
+            cableGeometries.forEach((geometry) => {
                 geometry.dispose();
             });
         };
-    }, [geometries]);
+    }, [cableGeometries]);
 
-    useFrame(({ clock }) => {
-        if (!tunnel.current || !signals.current) {
-            return;
-        }
+    useFrame(({ clock, camera }) => {
+        if (!tunnel.current || !signals.current) return;
 
-        // Never disappear at the entrance endpoint
         tunnel.current.visible =
             journeyState.entering ||
             journeyState.entered;
 
         if (!tunnel.current.visible) return;
 
+        // Stop unnecessary signal calculations after exit
+        if (camera.position.z < -65) return;
+
         for (let i = 0; i < count; i++) {
-            const curve = curves[i % strands];
+            const curve = cables[i % strands];
 
             const progress =
-                (clock.elapsedTime * 0.32 +
-                    i / count) % 1;
+                (clock.elapsedTime * 0.45 + i / count) % 1;
 
             curve.getPointAt(progress, point);
-
-            curve.getTangentAt(
-                progress,
-                tangent
-            );
+            curve.getTangentAt(progress, tangent);
 
             dummy.position.copy(point);
 
@@ -274,75 +204,104 @@ export default function DigitalTunnel({ compact }) {
                 tangent
             );
 
-            dummy.scale.set(1, 1.5, 1);
-
+            dummy.scale.set(1, 1.4, 1);
             dummy.updateMatrix();
 
-            signals.current.setMatrixAt(
-                i,
-                dummy.matrix
-            );
+            signals.current.setMatrixAt(i, dummy.matrix);
         }
 
-        signals.current.instanceMatrix.needsUpdate =
-            true;
+        signals.current.instanceMatrix.needsUpdate = true;
     });
 
     return (
         <group ref={tunnel} visible={false}>
 
-            {/* Enclosed metallic interior */}
-            <mesh geometry={tunnelGeometry}>
+            {/* Solid graphite tunnel interior */}
+            <mesh geometry={wallGeometry}>
                 <meshStandardMaterial
-                    color="#17232e"
-                    metalness={0.75}
+                    color="#25313d"
+                    metalness={0.65}
                     roughness={0.42}
+                    emissive="#081827"
+                    emissiveIntensity={0.35}
                     side={BackSide}
                 />
             </mesh>
 
-            {/* Expanding metallic frames */}
-            {frames.map((frame, index) => (
+            {/* Metallic structural panels */}
+            {supports.map((support, index) => (
                 <group
                     key={index}
-                    position={frame.position}
-                    quaternion={frame.quaternion}
-                    scale={frame.scale}
+                    position={support.position}
+                    quaternion={support.quaternion}
                 >
                     <mesh>
                         <torusGeometry
-                            args={[3.02, 0.09, 6, 8]}
+                            args={[3.27, 0.15, 6, 12]}
                         />
 
                         <meshStandardMaterial
                             color="#526577"
-                            metalness={0.9}
-                            roughness={0.3}
+                            metalness={0.8}
+                            roughness={0.32}
                         />
                     </mesh>
 
-                    <mesh position={[0, 0, 0.13]}>
+                    {/* Recessed illuminated seams */}
+                    <mesh position={[0, 0, 0.12]}>
                         <torusGeometry
-                            args={[2.98, 0.015, 4, 8]}
+                            args={[3.12, 0.025, 4, 12]}
                         />
 
                         <meshBasicMaterial
-                            color="#1686a0"
+                            color="#0891b2"
                             toneMapped={false}
                         />
                     </mesh>
+
+                    {/* Mechanical wall details */}
+                    {[0, 1, 2, 3].map((side) => (
+                        <group
+                            key={side}
+                            rotation={[
+                                0,
+                                0,
+                                side * Math.PI / 2
+                            ]}
+                        >
+                            <mesh position={[0, 3.12, 0]}>
+                                <boxGeometry
+                                    args={[0.75, 0.18, 0.9]}
+                                />
+
+                                <meshStandardMaterial
+                                    color="#94a3b8"
+                                    metalness={0.85}
+                                    roughness={0.35}
+                                />
+                            </mesh>
+
+                            <mesh position={[0, 3.01, 0]}>
+                                <boxGeometry
+                                    args={[0.5, 0.025, 0.55]}
+                                />
+
+                                <meshBasicMaterial
+                                    color="#67e8f9"
+                                    toneMapped={false}
+                                />
+                            </mesh>
+                        </group>
+                    ))}
                 </group>
             ))}
 
-            {/* Continuous electric pathways */}
-            {geometries.map((geometry, index) => (
-                <mesh
-                    key={index}
-                    geometry={geometry}
-                >
+            {/* Fiber-optic cables */}
+            {cableGeometries.map((geometry, index) => (
+                <mesh key={index} geometry={geometry}>
                     <meshBasicMaterial
                         color={
-                            index % 6 === 0
+                            index % 4 === 0
                                 ? "#818cf8"
                                 : "#22d3ee"
                         }
@@ -351,14 +310,14 @@ export default function DigitalTunnel({ compact }) {
                 </mesh>
             ))}
 
-            {/* Travelling electrical signals */}
+            {/* Moving electrical pulses */}
             <instancedMesh
                 ref={signals}
                 args={[undefined, undefined, count]}
                 frustumCulled={false}
             >
                 <cylinderGeometry
-                    args={[0.035, 0.035, 0.65, 6]}
+                    args={[0.045, 0.045, 0.8, 6]}
                 />
 
                 <meshBasicMaterial
@@ -366,6 +325,32 @@ export default function DigitalTunnel({ compact }) {
                     toneMapped={false}
                 />
             </instancedMesh>
+
+            {/* Physical tunnel exit */}
+            <group position={[0, 0, -48]}>
+                <mesh>
+                    <torusGeometry
+                        args={[3.4, 0.22, 12, 48]}
+                    />
+
+                    <meshStandardMaterial
+                        color="#64748b"
+                        metalness={0.85}
+                        roughness={0.3}
+                    />
+                </mesh>
+
+                <mesh position={[0, 0, -0.2]}>
+                    <torusGeometry
+                        args={[3.25, 0.045, 8, 48]}
+                    />
+
+                    <meshBasicMaterial
+                        color="#67e8f9"
+                        toneMapped={false}
+                    />
+                </mesh>
+            </group>
 
         </group>
     );

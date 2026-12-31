@@ -1,16 +1,12 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { industries, requestSteps } from "../data/siteContent.js";
 import "./RequestPage.css";
-import BackgroundRobots from "../components/common/BackgroundRobots.jsx";
-import BrandIcon from "../components/common/BrandIcon.jsx";
-import ImmersiveExperience, { useAutomaticExperience } from "../components/experience/ImmersiveExperience.jsx";
 import "../components/common/Button.css";
 import "../components/common/FormControls.css";
 import "../components/common/Typography.css";
+import { saveLead } from "../services/leadService.js";
 
-function RequestPage() {
-  const pageRef = useRef(null);
-  const experience = useAutomaticExperience();
+function RequestPage({ onClose }) {
   const [problem, setProblem] = useState({
     name: "",
     email: "",
@@ -23,35 +19,31 @@ function RequestPage() {
   const [requestStep, setRequestStep] = useState(1);
   const [problemSubmitted, setProblemSubmitted] = useState(false);
 
-  async function submitProblem(event) {
+  function submitProblem(event) {
     event.preventDefault();
+
     setIsSubmittingProblem(true);
     setProblemStatus("");
 
     try {
-      const response = await fetch("/api/leads", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: problem.name,
-          email: problem.email,
-          company: problem.company,
-          industry: problem.industry,
-          interestedIn: "AI solution consultation",
-          message: problem.description
-        })
+      const result = saveLead({
+        name: problem.name,
+        email: problem.email,
+        company: problem.company,
+        industry: problem.industry,
+        interestedIn: "AI solution consultation",
+        message: problem.description
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "Could not submit your request.");
-      setProblemStatus("Thanks! Your request is in. Our team will be in touch.");
+
+      setProblemStatus(result.message);
       setProblemSubmitted(true);
+
     } catch (error) {
       setProblemStatus(error.message);
     } finally {
       setIsSubmittingProblem(false);
     }
   }
-
   function handleRequestFormSubmit(event) {
     if (requestStep < requestSteps.length) {
       event.preventDefault();
@@ -63,22 +55,21 @@ function RequestPage() {
   }
 
   return (
-    <main className="request-page" ref={pageRef} data-immersive={experience.ready ? "" : undefined}>
-      {experience.canRender && (
-        <ImmersiveExperience
-          pageRef={pageRef}
-          onReady={experience.onReady}
-          onFailure={experience.onFailure}
-        />
-      )}
-      <BackgroundRobots pageSelector=".request-page" robotClassName="request-background-robot" />
-      <header className="request-header">
-        <a className="brand" href="/" aria-label="XYLO4AI home">
-          <BrandIcon />
-          <span className="brand-name">XYLO<span>4AI</span><small>Founder’s AI Solutions</small></span>
-        </a>
-        <a className="nav-button" href="/">Back to Home</a>
-      </header>
+    <main className="request-page">
+{onClose ? (
+    <button
+        className="booking-close"
+        type="button"
+        onClick={onClose}
+    >
+        Close ×
+    </button>
+) : (
+    <a className="booking-close" href="/">
+        Back to Home
+    </a>
+)}
+      
       <section className="request-content">
         <div className="request-intro">
           <p className="eyebrow">Let’s find the right solution</p>
@@ -94,9 +85,21 @@ function RequestPage() {
             <div className="request-success" role="status">
               <span className="success-check">✓</span>
               <p className="eyebrow">Request submitted</p>
-              <h2>Thanks for sharing your challenge.</h2>
+              <h2>Your request has been saved locally.</h2>
               <p>{problemStatus}</p>
-              <a className="button" href="/">Back to Home</a>
+{onClose ? (
+    <button
+        className="button"
+        type="button"
+        onClick={onClose}
+    >
+        Return to AI Experience
+    </button>
+) : (
+    <a className="button" href="/">
+        Back to Home
+    </a>
+)}
             </div>
           ) : (
             <>

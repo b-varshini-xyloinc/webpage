@@ -1,0 +1,355 @@
+.ai-consultation-panel,
+.ai-contact-layout,
+.ai-final-footer {
+    box-sizing: border-box;
+    color: #e8f0ff;
+    font-family: inherit;
+    pointer-events: auto;
+}
+
+.ai-eyebrow {
+    color: #67e8f9;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.ai-consultation-panel {
+    width: 480px;
+    padding: 30px;
+    background: #0b1420e8;
+    border: 1px solid #4388bc55;
+    border-radius: 14px;
+}
+
+.ai-consultation-panel h2,
+.ai-contact-details h2 {
+    font-size: 32px;
+    line-height: 1.2;
+    margin: 16px 0;
+    color: #ffffff;
+}
+
+.ai-consultation-panel p,
+.ai-contact-details p {
+    color: #cbd5e1;
+    line-height: 1.7;
+}
+
+.ai-consultation-panel ul {
+    padding: 0;
+    list-style: none;
+    margin: 22px 0;
+}
+
+.ai-consultation-panel li {
+    margin-bottom: 14px;
+    color: #dce6f2;
+}
+
+.ai-consultation-panel li::before {
+    content: "✓";
+    color: #67e8f9;
+    margin-right: 10px;
+}
+
+.ai-action-button {
+    display: inline-flex;
+    justify-content: center;
+    padding: 14px 24px;
+    border: 1px solid #67e8f9;
+    border-radius: 8px;
+    background: #164e75;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.25s, transform 0.25s;
+}
+
+.ai-action-button:hover {
+    background: #0369a1;
+    transform: translateY(-2px);
+}
+
+.ai-action-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.ai-consultation-panel small,
+.ai-contact-details small {
+    display: block;
+    margin-top: 20px;
+    color: #94a3b8;
+    line-height: 1.5;
+}
+
+/* Contact destination */
+
+.ai-contact-layout {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: min(1000px, 90vw);
+    max-height: 75dvh;
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 35px;
+
+    padding: 30px;
+    overflow: auto;
+
+    background: #080f1ee8;
+    border: 1px solid #4388bc55;
+    border-radius: 16px;
+
+    animation: ai-content-enter 0.65s ease-out;
+}
+
+.ai-contact-details a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    color: #e8f0ff;
+    text-decoration: none;
+}
+
+.ai-contact-details a:hover {
+    color: #67e8f9;
+}
+
+.ai-contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.ai-contact-form h3 {
+    font-size: 25px;
+    margin: 0;
+}
+
+.ai-contact-form label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #cbd5e1;
+    font-size: 14px;
+}
+
+.ai-contact-form input,
+.ai-contact-form textarea {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+
+    background: #101c2b;
+    border: 1px solid #4388bc66;
+    border-radius: 7px;
+
+    color: #ffffff;
+    font: inherit;
+}
+
+.ai-contact-form textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+/* Footer destination */
+
+.ai-final-footer {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: min(1200px, 92vw);
+    max-height: 75dvh;
+    overflow: auto;
+
+    padding: 32px;
+    background: #080f1ef2;
+    border: 1px solid #4388bc55;
+    border-radius: 16px;
+
+    animation: ai-content-enter 0.65s ease-out;
+}
+
+.ai-footer-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1fr;
+    gap: 24px;
+}
+
+.ai-footer-grid h3 {
+    color: #ffffff;
+    font-size: 16px;
+    margin: 0 0 18px;
+}
+
+.ai-footer-grid p {
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.ai-footer-grid button,
+.ai-footer-grid a {
+    display: block;
+    padding: 5px 0;
+    margin-bottom: 7px;
+
+    border: none;
+    background: transparent;
+    color: #cbd5e1;
+
+    text-align: left;
+    text-decoration: none;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.ai-footer-grid button:hover,
+.ai-footer-grid a:hover {
+    color: #67e8f9;
+}
+
+.ai-footer-grid .ai-footer-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #ffffff;
+    font-size: 22px;
+    font-weight: 700;
+}
+
+.ai-footer-brand small {
+    display: block;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.ai-footer-socials {
+    display: flex;
+    gap: 18px;
+    margin-top: 16px;
+}
+
+.ai-footer-badges {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.ai-footer-badges img {
+    width: 75px;
+    height: 75px;
+    object-fit: contain;
+}
+
+.ai-footer-bottom {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+
+    margin-top: 25px;
+    padding-top: 18px;
+    border-top: 1px solid #334155;
+
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.ai-contact-layout :focus-visible,
+.ai-final-footer :focus-visible,
+.ai-consultation-panel :focus-visible {
+    outline: 2px solid #67e8f9;
+    outline-offset: 3px;
+}
+
+@keyframes ai-content-enter {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 760px) {
+    .ai-contact-layout {
+        grid-template-columns: 1fr;
+        padding: 20px;
+        gap: 20px;
+    }
+
+    .ai-footer-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .ai-contact-details h2 {
+        font-size: 23px;
+    }
+
+    .ai-final-footer {
+        padding: 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ai-contact-layout,
+    .ai-final-footer {
+        animation: none;
+    }
+}
+.ai-contact-form input,
+.ai-contact-form textarea {
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff;
+    caret-color: #67e8f9;
+    background: #101c2b;
+    opacity: 1;
+    pointer-events: auto;
+    user-select: text;
+    cursor: text;
+}
+
+.ai-contact-layout,
+.ai-contact-form {
+    pointer-events: auto;
+    user-select: text;
+    touch-action: auto;
+}
+.ai-consultation-panel {
+    position: absolute;
+    top: 45%;
+    left: 7%;
+    transform: translateY(-50%);
+
+    width: min(480px, 86vw);
+    max-height: 70dvh;
+    overflow-y: auto;
+
+    box-sizing: border-box;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+
+    pointer-events: auto;
+    color: #ffffff;
+}
+
+.ai-consultation-panel h2 {
+    font-size: clamp(24px, 2.5vw, 36px);
+    line-height: 1.25;
+    color: #ffffff;
+}

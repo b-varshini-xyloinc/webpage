@@ -1,13 +1,20 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Environment, Lightformer } from "@react-three/drei";
+
+import {
+    Environment,
+    Lightformer
+} from "@react-three/drei";
 
 import NeuralParticles from "./effects/NeuralParticles.jsx";
 import NeuralNetwork from "./effects/NeuralNetwork.jsx";
 import DigitalTunnel from "./effects/DigitalTunnel.jsx";
 
 import AIBrain from "./models/brain/AIBrain.jsx";
+import DigitalUniverse from "./scenes/universe/DigitalUniverse.jsx";
+
 import { journeyState } from "./interactions/journeyState.js";
+import AIProcessingEnvironment from "./scenes/universe/AIProcessingEnvironment.jsx";
 
 export function SceneEnvironment({ compact }) {
     const entrance = useRef(null);
@@ -26,7 +33,7 @@ export function SceneEnvironment({ compact }) {
                 args={["#03050b"]}
             />
 
-            <ambientLight intensity={0.6} />
+            <ambientLight intensity={0.65} />
 
             <directionalLight
                 position={[4, 7, 6]}
@@ -61,11 +68,9 @@ export function SceneEnvironment({ compact }) {
 
             <DigitalTunnel compact={compact} />
 
-            {/* Foundation for the internal AI universe */}
-            <group position={[0, 0, -48]}>
-                <NeuralParticles compact={compact} />
-                <NeuralNetwork compact={compact} />
-            </group>
+            <AIProcessingEnvironment />
+
+            <DigitalUniverse compact={compact} />
         </>
     );
 }
