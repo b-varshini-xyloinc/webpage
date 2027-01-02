@@ -1,0 +1,145 @@
+.gateway-instructions {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 99999;
+
+    width: max-content;
+    max-width: 90vw;
+    box-sizing: border-box;
+
+    padding: 18px 32px;
+    background: rgba(5, 12, 20, 0.92);
+    border: 1px solid #168ba4;
+    border-radius: 14px;
+
+    text-align: center;
+    font-family: Arial, sans-serif;
+    pointer-events: none;
+
+    backdrop-filter: blur(12px);
+    box-shadow: 0 0 25px rgba(0, 184, 212, 0.15);
+}
+
+.gateway-status {
+    color: #56c9e2;
+    font-size: 11px;
+    letter-spacing: 3px;
+}
+
+.gateway-instructions h2 {
+    color: #e4edf5;
+    font-size: clamp(18px, 2vw, 25px);
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+.gateway-instructions p {
+    color: #9aafbf;
+    font-size: 13px;
+    margin: 0 0 14px;
+}
+
+.gateway-mobile {
+    display: none;
+}
+
+.gateway-scroll {
+    position: relative;
+    width: 24px;
+    height: 36px;
+    border: 2px solid #56c9e2;
+    border-radius: 20px;
+    margin: auto;
+}
+
+.gateway-scroll span {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    width: 4px;
+    height: 8px;
+    border-radius: 5px;
+    background: #56c9e2;
+    animation: gatewayScroll 1.4s infinite;
+}
+
+.gateway-click {
+    width: 28px;
+    height: 28px;
+    border: 1px solid #56c9e2;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    margin: auto;
+    animation: gatewayPulse 1.5s infinite;
+}
+
+.gateway-click span {
+    width: 8px;
+    height: 8px;
+    background: #56c9e2;
+    border-radius: 50%;
+}
+
+.gateway-arrow {
+    color: #56c9e2;
+    font-size: 24px;
+    animation: gatewayArrow 1.4s infinite;
+}
+
+@keyframes gatewayScroll {
+    from {
+        transform: translate(-50%, 0);
+        opacity: 1;
+    }
+
+    to {
+        transform: translate(-50%, 15px);
+        opacity: 0;
+    }
+}
+
+@keyframes gatewayPulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 #168ba4;
+    }
+
+    50% {
+        box-shadow: 0 0 0 10px transparent;
+    }
+}
+
+@keyframes gatewayArrow {
+    0%, 100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(5px);
+    }
+}
+
+@media (max-width: 760px), (pointer: coarse) {
+    .gateway-desktop {
+        display: none;
+    }
+
+    .gateway-mobile {
+        display: block;
+    }
+
+    .gateway-instructions {
+        bottom: 20px;
+        padding: 14px 20px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gateway-scroll span,
+    .gateway-click,
+    .gateway-arrow {
+        animation: none;
+    }
+}

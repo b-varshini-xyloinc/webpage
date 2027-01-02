@@ -1,7 +1,7 @@
-import { useRef, useMemo } from "react";
+import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
-import { MathUtils, SRGBColorSpace, Color } from "three";
+import { MathUtils, SRGBColorSpace } from "three";
 
 export default function RobotGuide() {
     const robot = useRef(null);
@@ -10,20 +10,15 @@ export default function RobotGuide() {
 
     texture.colorSpace = SRGBColorSpace;
 
-    const brightness = useMemo(
-        () => new Color(1.18, 1.18, 1.18),
-        []
-    );
-
     useFrame(({ clock, pointer }, delta) => {
         if (!robot.current) return;
 
         robot.current.position.y =
-            Math.sin(clock.elapsedTime * 0.9) * 0.08;
+            Math.sin(clock.elapsedTime * 0.7) * 0.04;
 
         robot.current.rotation.y = MathUtils.damp(
             robot.current.rotation.y,
-            pointer.x * 0.06,
+            pointer.x * 0.025,
             4,
             delta
         );
@@ -34,13 +29,15 @@ export default function RobotGuide() {
             <mesh>
                 <planeGeometry args={[4.5, 6.75]} />
 
-                <meshBasicMaterial
+                <meshStandardMaterial
                     map={texture}
-                    color={brightness}
+                    color="#dce5ed"
                     transparent
                     alphaTest={0.05}
-                    depthWrite={false}
-                    toneMapped={false}
+                    depthWrite={true}
+                    metalness={0}
+                    roughness={0.9}
+                    toneMapped={true}
                 />
             </mesh>
         </group>

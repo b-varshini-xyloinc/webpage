@@ -1,67 +1,81 @@
-import { Line, Instances, Instance } from "@react-three/drei";
+import {
+    Line,
+    Instances,
+    Instance,
+    RoundedBox
+} from "@react-three/drei";
 
 export default function BrainCircuits() {
     return (
         <group>
 
-            {/* Main circuit board */}
-            <mesh position={[0, 0, -0.22]}>
-                <boxGeometry args={[3.4, 3.4, 0.12]} />
+            {/* Main printed circuit board */}
 
+            <RoundedBox
+                args={[3.8, 3.8, 0.14]}
+                position={[0, 0, -0.25]}
+                radius={0.06}
+            >
                 <meshStandardMaterial
-                    color="#10252b"
-                    metalness={0.45}
-                    roughness={0.4}
+                    color="#142e28"
+                    metalness={0.35}
+                    roughness={0.65}
                 />
-            </mesh>
+            </RoundedBox>
 
-            {/* Electronic circuit pathways */}
-            {[0, 1, 2, 3].map((side) => (
+            {/* Detailed copper pathways */}
+
+            {[0, 1, 2, 3].map(side => (
                 <group
                     key={side}
                     rotation={[0, 0, side * Math.PI / 2]}
                 >
-                    {Array.from({ length: 8 }, (_, index) => {
-                        const x = -0.7 + index * 0.2;
+                    {Array.from({ length: 12 }, (_, i) => {
+                        const x = -0.77 + i * 0.14;
 
                         return (
                             <Line
-                                key={index}
+                                key={i}
                                 points={[
-                                    [x, 0.85, -0.15],
-                                    [x, 1.05, -0.15],
-                                    [x * 1.6, 1.3, -0.15],
-                                    [x * 1.6, 1.55, -0.15]
+                                    [x, 0.85, -0.17],
+                                    [x, 1.05, -0.17],
+                                    [x * 1.6, 1.35, -0.17],
+                                    [x * 1.6, 1.7, -0.17]
                                 ]}
                                 color={
-                                    index % 3 === 0
-                                        ? "#67e8f9"
-                                        : "#a58b55"
+                                    i % 4 === 0
+                                        ? "#478da5"
+                                        : "#b18c52"
                                 }
-                                lineWidth={1}
+                                lineWidth={1.2}
                             />
                         );
                     })}
                 </group>
             ))}
 
-            {/* Electronic connection points */}
-            <Instances limit={32} range={32}>
+            {/* Gold solder connection points */}
+
+            <Instances limit={48} range={48}>
                 <sphereGeometry args={[0.035, 8, 8]} />
 
-                <meshBasicMaterial color="#67e8f9" />
+                <meshStandardMaterial
+                    color="#c9a66b"
+                    metalness={0.85}
+                    roughness={0.35}
+                />
 
-                {[0, 1, 2, 3].map((side) => (
+                {[0, 1, 2, 3].map(side => (
                     <group
                         key={side}
                         rotation={[0, 0, side * Math.PI / 2]}
                     >
-                        {Array.from({ length: 8 }, (_, index) => (
+                        {Array.from({ length: 12 }, (_, i) => (
                             <Instance
-                                key={index}
+                                key={i}
                                 position={[
-                                    (-0.7 + index * 0.2) * 1.6,
-                                    1.55,
+                                    (-0.77 + i * 0.14) * 1.6,
+                                    1.7,
                                     -0.15
                                 ]}
                             />
@@ -69,6 +83,53 @@ export default function BrainCircuits() {
                     </group>
                 ))}
             </Instances>
+
+            {/* Surface-mounted microchips */}
+
+            {[-1, 1].map(x => (
+                [-1, 1].map(y => (
+                    <group
+                        key={`${x}-${y}`}
+                        position={[x * 1.35, y * 1.35, -0.08]}
+                    >
+                        <RoundedBox
+                            args={[0.42, 0.42, 0.12]}
+                            radius={0.025}
+                        >
+                            <meshStandardMaterial
+                                color="#20262c"
+                                metalness={0.4}
+                                roughness={0.6}
+                            />
+                        </RoundedBox>
+
+                        {[-1, 1].map(side => (
+                            <group key={side}>
+                                {Array.from({ length: 5 }, (_, i) => (
+                                    <mesh
+                                        key={i}
+                                        position={[
+                                            side * 0.25,
+                                            -0.16 + i * 0.08,
+                                            -0.02
+                                        ]}
+                                    >
+                                        <boxGeometry
+                                            args={[0.12, 0.035, 0.04]}
+                                        />
+
+                                        <meshStandardMaterial
+                                            color="#a8b4c0"
+                                            metalness={0.9}
+                                            roughness={0.35}
+                                        />
+                                    </mesh>
+                                ))}
+                            </group>
+                        ))}
+                    </group>
+                ))
+            ))}
 
         </group>
     );

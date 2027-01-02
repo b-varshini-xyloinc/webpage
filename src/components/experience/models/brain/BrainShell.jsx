@@ -1,31 +1,35 @@
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import { MathUtils } from "three";
-import BrainPanels from "./BrainPanels.jsx";
-import BrainSeams from "./BrainSeams.jsx";
 
-export default function BrainShell({ opened }) {
+import BrainPanels from "./BrainPanels.jsx";
+
+export default function BrainShell({ progress }) {
     const left = useRef(null);
     const right = useRef(null);
 
-    useFrame((_, delta) => {
-        const distance = opened ? 2.2 : 0.12;
+    useFrame(() => {
+        const t = progress.current;
+
+        const distance = MathUtils.lerp(
+            -0.035,
+            1.65,
+            t
+        );
 
         if (left.current) {
-            left.current.position.x = MathUtils.damp(
-                left.current.position.x,
+            left.current.position.set(
                 -distance,
-                3,
-                delta
+                0,
+                0
             );
         }
 
         if (right.current) {
-            right.current.position.x = MathUtils.damp(
-                right.current.position.x,
+            right.current.position.set(
                 distance,
-                3,
-                delta
+                0,
+                0
             );
         }
     });
@@ -33,21 +37,17 @@ export default function BrainShell({ opened }) {
     return (
         <group>
 
-            {/* Left mechanical hemisphere */}
             <group
                 ref={left}
-                position={[-0.12, 0, 0]}
+                position={[0.035, 0, 0]}
             >
-                <BrainSeams side="left" />
                 <BrainPanels side="left" />
             </group>
 
-            {/* Right mechanical hemisphere */}
             <group
                 ref={right}
-                position={[0.12, 0, 0]}
+                position={[-0.035, 0, 0]}
             >
-                <BrainSeams side="right" />
                 <BrainPanels side="right" />
             </group>
 

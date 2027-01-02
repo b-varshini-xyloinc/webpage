@@ -1,64 +1,26 @@
 import { useEffect, useRef, useState } from "react";
-import { saveLead } from "../services/leadService.js";
-import { useSolutions } from "../providers/SolutionsProvider.jsx";
-import RequestPage from "./RequestPage.jsx";
-import "./HomePage.css";
-import "../components/common/Typography.css";
 
-import BenefitsSection from "../components/home/BenefitsSection.jsx";
-import ConsultationSection from "../components/home/ConsultationSection.jsx";
-import ContactSection from "../components/home/ContactSection.jsx";
-import HeroSection from "../components/home/HeroSection.jsx";
-import IndustrySection from "../components/home/IndustrySection.jsx";
-import SolutionsSection from "../components/home/SolutionsSection.jsx";
+import { saveLead } from "../services/leadService.js";
+
+import RequestPage from "./RequestPage.jsx";
 
 import ImmersiveExperience, {
     useAutomaticExperience
 } from "../components/experience/ImmersiveExperience.jsx";
 
+import JourneyInstructions
+    from "../components/experience/JourneyInstructions.jsx";
 
-import SiteFooter from "../components/layout/SiteFooter.jsx";
-import SiteHeader from "../components/layout/SiteHeader.jsx";
+import "./HomePage.css";
+import "../components/common/Typography.css";
 
 function HomePage() {
-    const { solutions } = useSolutions();
-
     const homePageRef = useRef(null);
-    const industrySectionRef = useRef(null);
 
     const experience = useAutomaticExperience();
 
     const [entered, setEntered] = useState(false);
-    const [showContact, setShowContact] = useState(false);
     const [showBooking, setShowBooking] = useState(false);
-    useEffect(() => {
-    function openBooking() {
-        setShowBooking(true);
-    }
-
-    window.addEventListener("ai-open-booking", openBooking);
-
-    return () => {
-        window.removeEventListener("ai-open-booking", openBooking);
-    };
-}, []);
-    useEffect(() => {
-        function updateContactVisibility(event) {
-            setShowContact(event.detail === true);
-        }
-
-        window.addEventListener(
-            "ai-contact-visibility",
-            updateContactVisibility
-        );
-
-        return () => {
-            window.removeEventListener(
-                "ai-contact-visibility",
-                updateContactVisibility
-            );
-        };
-    }, []);
 
     const [contact, setContact] = useState({
         name: "",
@@ -70,8 +32,24 @@ function HomePage() {
     const [isSendingContact, setIsSendingContact] = useState(false);
 
     useEffect(() => {
-        if (!experience.ready) return;
+        function openBooking() {
+            setShowBooking(true);
+        }
 
+        window.addEventListener(
+            "ai-open-booking",
+            openBooking
+        );
+
+        return () => {
+            window.removeEventListener(
+                "ai-open-booking",
+                openBooking
+            );
+        };
+    }, []);
+
+    useEffect(() => {
         const previous = document.body.style.overflow;
 
         document.body.style.overflow = "hidden";
@@ -79,16 +57,22 @@ function HomePage() {
         return () => {
             document.body.style.overflow = previous;
         };
+    }, []);
+
+    useEffect(() => {
+        if (!experience.ready) {
+            setEntered(false);
+        }
     }, [experience.ready]);
 
-    function submitContact(event) {
+    async function submitContact(event) {
         event.preventDefault();
 
         setIsSendingContact(true);
         setContactStatus("");
 
         try {
-            const result = saveLead(contact);
+            const result = await saveLead(contact);
 
             setContactStatus(result.message);
 
@@ -108,105 +92,116 @@ function HomePage() {
         <main
             ref={homePageRef}
             className="home-page"
-            data-immersive={
-                experience.ready ? "" : undefined
-            }
+            data-immersive=""
+            style={{
+                position: "relative",
+                width: "100%",
+                height: "100dvh",
+                overflow: "hidden",
+                background: "#03050b"
+            }}
         >
             {experience.canRender && (
                 <ImmersiveExperience
                     pageRef={homePageRef}
                     onReady={experience.onReady}
                     onFailure={experience.onFailure}
+                    contactProps={{
+                        contact,
+                        setContact,
+                        contactStatus,
+                        isSendingContact,
+                        submitContact
+                    }}
                     onIntroComplete={() => setEntered(true)}
                 />
             )}
 
-            {experience.ready ? (
+            {/* Initial brain instructions */}
+
+            {experience.ready && !entered && (
                 <div className="journey-interface">
+                    <div className="journey-instructions">
+                        <h1>XYLO4AI</h1>
 
-                    {!entered ? (
-                        <>
-                            <div className="journey-instructions">
-                                <h1>XYLO4AI</h1>
+                        <p>
+                            Click the brain.
+                            Explore its intelligence.
+                        </p>
 
-                                <p>
-                                    Click the brain. Explore its intelligence.
-                                </p>
-
-                                <small>
-                                    Open the brain and select its processor.
-                                </small>
-                            </div>
-
-
-                        </>
-                    ) : (
-                        <div className="journey-instructions">
-                            <h1>XYLO4AI</h1>
-
-                            <p>Scroll to travel through intelligence</p>
-                        </div>
-                    )}
-
-                </div>
-            ) : experience.checked && !experience.canRender ? (
-                <>
-                    <SiteHeader />
-
-                    <HeroSection introComplete={true} />
-
-                    <BenefitsSection />
-
-                    <SolutionsSection solutions={solutions} />
-
-                    <IndustrySection
-                        isVisible={true}
-                        sectionRef={industrySectionRef}
-                    />
-
-                    <ConsultationSection />
-
-                    <ContactSection
-                        contact={contact}
-                        setContact={setContact}
-                        contactStatus={contactStatus}
-                        isSendingContact={isSendingContact}
-                        submitContact={submitContact}
-                    />
-
-                    <SiteFooter />
-                </>
-            ) : (
-                <div className="journey-loading" role="status">
-                    XYLO4AI
+                        <small>
+                            Open the brain and select its processor.
+                        </small>
+                    </div>
                 </div>
             )}
-            {experience.ready && entered && showContact && (
+
+            {/* NEW: Instructions outside the 3D Canvas */}
+
+            {experience.ready && entered && !showBooking && (
+                <JourneyInstructions />
+            )}
+
+            {/* Loading */}
+
+            {!experience.ready &&
+                (!experience.checked || experience.canRender) && (
+                    <div
+                        className="journey-loading"
+                        role="status"
+                    >
+                        XYLO4AI
+                    </div>
+                )}
+
+            {/* Error screen */}
+
+            {experience.checked && !experience.canRender && (
                 <div
-                    className="immersive-contact-overlay"
-                    onWheel={event => event.stopPropagation()}
-                    onPointerDown={event => event.stopPropagation()}
-                    onPointerMove={event => event.stopPropagation()}
-                    onPointerUp={event => event.stopPropagation()}
-                    onKeyDown={event => event.stopPropagation()}
+                    role="alert"
+                    style={{
+                        position: "absolute",
+                        inset: 0,
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        background: "#03050b",
+                        color: "#dce5ed",
+                        textAlign: "center",
+                        padding: "24px"
+                    }}
                 >
-                    <ContactSection
-                        contact={contact}
-                        setContact={setContact}
-                        contactStatus={contactStatus}
-                        isSendingContact={isSendingContact}
-                        submitContact={submitContact}
-                    />
+                    <h1>XYLO4AI</h1>
+
+                    <p>
+                        The immersive experience could not start.
+                    </p>
+
+                    <button
+                        onClick={() => window.location.reload()}
+                        style={{
+                            marginTop: "24px",
+                            padding: "12px 26px",
+                            background: "#10212e",
+                            color: "#dce5ed",
+                            border: "1px solid #168ba4",
+                            borderRadius: "8px",
+                            cursor: "pointer"
+                        }}
+                    >
+                        Reload Experience
+                    </button>
                 </div>
             )}
 
             {showBooking && (
-    <div className="ai-booking-overlay">
-        <RequestPage
-            onClose={() => setShowBooking(false)}
-        />
-    </div>
-)}
+                <div className="ai-booking-overlay">
+                    <RequestPage
+                        onClose={() => setShowBooking(false)}
+                    />
+                </div>
+            )}
         </main>
     );
 }

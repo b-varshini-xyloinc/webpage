@@ -14,7 +14,7 @@ import {
 
 export default function AIBrain() {
     const brain = useRef(null);
-    const processor = useRef(null);
+    const progress = useRef(0);
 
     const [opened, setOpened] = useState(false);
 
@@ -23,7 +23,11 @@ export default function AIBrain() {
 
     const pointer = useRef({ x: 0, y: 0 });
     const start = useRef({ x: 0, y: 0 });
-    const rotation = useRef({ x: 0, y: 0 });
+
+    const rotation = useRef({
+        x: 0,
+        y: 0
+    });
 
     useEffect(() => {
         return () => {
@@ -31,10 +35,26 @@ export default function AIBrain() {
         };
     }, []);
 
-    useFrame(({ clock }, delta) => {
+    function isFacingFront() {
+        if (!brain.current) return false;
+
+        const x = brain.current.rotation.x;
+
+        const y = Math.atan2(
+            Math.sin(brain.current.rotation.y),
+            Math.cos(brain.current.rotation.y)
+        );
+
+        return (
+            Math.abs(x) < 0.18 &&
+            Math.abs(y) < 0.18
+        );
+    }
+
+    useFrame(({ camera }, delta) => {
         if (!brain.current) return;
 
-        if (journeyState.entering) {
+        if (journeyState.entering || opened) {
             rotation.current.x = 0;
             rotation.current.y = 0;
         }
@@ -53,14 +73,23 @@ export default function AIBrain() {
             delta
         );
 
-        if (processor.current) {
-            const pulse = opened
-                ? 1 + Math.sin(clock.elapsedTime * 2) * 0.025
-                : 1;
+        progress.current = MathUtils.damp(
+            progress.current,
+            opened ? 1 : 0,
+            3.5,
+            delta
+        );
 
-            processor.current.scale.setScalar(pulse);
-        }
-    });
+        // Preserve smaller brain size
+
+        const size = Math.min(
+            0.95,
+            camera.aspect * 0.65
+        );
+
+        brain.current.scale.setScalar(size);
+
+    }, -0.5);
 
     function startDrag(event) {
         if (journeyState.entering) return;
@@ -68,28 +97,38 @@ export default function AIBrain() {
 
         event.stopPropagation();
 
-        dragging.current = true;
         moved.current = false;
+
+        if (opened) return;
+
+        dragging.current = true;
 
         pointer.current = {
             x: event.clientX,
             y: event.clientY
         };
 
-        start.current = { ...pointer.current };
+        start.current = {
+            ...pointer.current
+        };
 
-        event.target.setPointerCapture(event.pointerId);
+        event.target.setPointerCapture(
+            event.pointerId
+        );
 
         document.body.style.cursor = "grabbing";
     }
 
     function moveDrag(event) {
-        if (!dragging.current) return;
+        if (!dragging.current || opened) return;
 
         event.stopPropagation();
 
-        const dx = event.clientX - pointer.current.x;
-        const dy = event.clientY - pointer.current.y;
+        const dx =
+            event.clientX - pointer.current.x;
+
+        const dy =
+            event.clientY - pointer.current.y;
 
         if (
             Math.hypot(
@@ -100,13 +139,15 @@ export default function AIBrain() {
             moved.current = true;
         }
 
-        rotation.current.y += dx * 0.008;
+        if (moved.current) {
+            rotation.current.y += dx * 0.008;
 
-        rotation.current.x = MathUtils.clamp(
-            rotation.current.x + dy * 0.008,
-            -Math.PI / 3,
-            Math.PI / 3
-        );
+            rotation.current.x = MathUtils.clamp(
+                rotation.current.x + dy * 0.008,
+                -Math.PI / 3,
+                Math.PI / 3
+            );
+        }
 
         pointer.current = {
             x: event.clientX,
@@ -117,11 +158,35 @@ export default function AIBrain() {
     function stopDrag(event) {
         dragging.current = false;
 
-        if (event.target.hasPointerCapture(event.pointerId)) {
-            event.target.releasePointerCapture(event.pointerId);
+        if (
+            event.target.hasPointerCapture(
+                event.pointerId
+            )
+        ) {
+            event.target.releasePointerCapture(
+                event.pointerId
+            );
         }
 
-        document.body.style.cursor = "grab";
+        // Normalize horizontal rotation
+
+        rotation.current.y = Math.atan2(
+            Math.sin(rotation.current.y),
+            Math.cos(rotation.current.y)
+        );
+
+        // Snap gently into the original front position
+
+        if (
+            Math.abs(rotation.current.x) < 0.25 &&
+            Math.abs(rotation.current.y) < 0.25
+        ) {
+            rotation.current.x = 0;
+            rotation.current.y = 0;
+        }
+
+        document.body.style.cursor =
+            opened ? "pointer" : "grab";
     }
 
     function toggleBrain(event) {
@@ -133,59 +198,90 @@ export default function AIBrain() {
             journeyState.entering
         ) return;
 
-        const next = !opened;
+        // Opening allowed only in the front position
 
-        setOpened(next);
-        journeyState.opened = next;
+        if (!opened && !isFacingFront()) return;
+
+        const next = !opened;
 
         rotation.current.x = 0;
         rotation.current.y = 0;
+
+        setOpened(next);
+
+        journeyState.opened = next;
     }
 
     return (
         <group
             ref={brain}
-            scale={0.65}
+            scale={0.95}
+            rotation={[0, 0, 0]}
+
             onPointerDown={startDrag}
             onPointerMove={moveDrag}
             onPointerUp={stopDrag}
             onPointerCancel={stopDrag}
+
+            onClick={toggleBrain}
+
             onPointerOver={() => {
-                document.body.style.cursor = "grab";
+                document.body.style.cursor =
+                    opened ? "pointer" : "grab";
             }}
+
             onPointerOut={() => {
                 if (!dragging.current) {
                     document.body.style.cursor = "";
                 }
             }}
-            onClick={toggleBrain}
         >
-            <BrainCircuits />
+
+            {/* Permanent internal electronics */}
 
             <group
-                ref={processor}
-                onClick={(event) => {
-                    if (!opened) return;
-
-                    event.stopPropagation();
-
-                    if (!moved.current && event.delta <= 5) {
-                        enterUniverse();
-                    }
-                }}
-                onPointerOver={(event) => {
-                    if (!opened) return;
-
-                    event.stopPropagation();
-                    document.body.style.cursor = "pointer";
-                }}
+                scale={0.7}
+                position={[0, 0, -0.15]}
             >
-                <BrainProcessor />
+
+                <BrainCircuits />
+
+                <group
+                    onClick={event => {
+                        if (
+                            !opened ||
+                            progress.current < 0.8
+                        ) return;
+
+                        event.stopPropagation();
+
+                        if (
+                            !moved.current &&
+                            event.delta <= 5 &&
+                            !journeyState.entering
+                        ) {
+                            enterUniverse();
+                        }
+                    }}
+
+                    onPointerOver={event => {
+                        if (!opened) return;
+
+                        event.stopPropagation();
+
+                        document.body.style.cursor =
+                            "pointer";
+                    }}
+                >
+                    <BrainProcessor />
+                </group>
+
+                <BrainSignals />
+
             </group>
 
-            <BrainSignals />
+            <BrainShell progress={progress} />
 
-            <BrainShell opened={opened} />
         </group>
     );
 }

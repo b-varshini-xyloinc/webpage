@@ -64,7 +64,6 @@ export default function ImmersiveExperience({
   onReady,
   onFailure,
   onIntroComplete,
-  hasEntered,
   contactProps
 }) {
   const [visible, setVisible] = useState(!document.hidden);
@@ -96,7 +95,6 @@ export default function ImmersiveExperience({
             onReady={onReady}
             onFailure={onFailure}
             onIntroComplete={onIntroComplete}
-            hasEntered={hasEntered}
             contactProps={contactProps}
           />
 

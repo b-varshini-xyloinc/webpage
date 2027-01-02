@@ -270,7 +270,7 @@
     height: 100dvh;
     overflow: hidden;
     background: #03050b;
-    touch-action: none;
+    touch-action: auto;
     z-index: 100;
 }
 
@@ -645,5 +645,198 @@ li.complete > span {
     .home-page .ai-booking-overlay .request-content {
         grid-template-columns: 1fr;
         gap: 20px;
+    }
+}
+
+/* Hide consultation content during demo booking */
+
+.home-page:has(.ai-booking-overlay)
+.ai-consultation-panel {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.home-page:has(.ai-booking-overlay)
+.universe-navigation {
+    visibility: hidden;
+    pointer-events: none;
+}
+/* Lock the webpage during the 3D experience */
+
+html:has(.home-page[data-immersive]),
+body:has(.home-page[data-immersive]) {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+.home-page[data-immersive] {
+    height: 100dvh;
+    overflow: hidden;
+}
+
+.home-page[data-immersive] .digital-experience,
+.home-page[data-immersive] .digital-stage {
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+}
+/* Immersive AI contact destination */
+
+.home-page[data-immersive] .immersive-contact-overlay {
+    position: fixed;
+    inset: 0;
+    transform: none;
+
+    width: 100%;
+    max-height: none;
+
+    display: grid;
+    place-items: center;
+
+    padding: 5vw;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.home-page[data-immersive]
+.immersive-contact-overlay .contact-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 60px;
+
+    width: min(1050px, 100%);
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.home-page[data-immersive]
+.immersive-contact-overlay .contact-details,
+
+.home-page[data-immersive]
+.immersive-contact-overlay .contact-form {
+    background: transparent;
+    background-image: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    pointer-events: auto;
+}
+
+.home-page[data-immersive]
+.immersive-contact-overlay .contact-form input,
+
+.home-page[data-immersive]
+.immersive-contact-overlay .contact-form textarea {
+    background: #081827;
+    color: #ffffff;
+    border: 1px solid #4388bc;
+    border-radius: 6px;
+}
+
+@media (max-width: 760px), (max-height: 600px) {
+    .home-page[data-immersive]
+    .immersive-contact-overlay {
+        display: block;
+        overflow-y: auto;
+        pointer-events: auto;
+        padding-bottom: 140px;
+    }
+
+    .home-page[data-immersive]
+    .immersive-contact-overlay .contact-section {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+}
+/* Minimal brain entrance instructions */
+
+.journey-interface .journey-instructions {
+    position: fixed;
+    bottom: 18px;
+    top: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+
+    width: max-content;
+    max-width: 90vw;
+    padding: 0;
+
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+
+    text-align: center;
+    pointer-events: none;
+}
+
+.journey-instructions h1 {
+    display: none;
+}
+
+.journey-instructions p {
+    color: #b8c5d1;
+    font-size: clamp(12px, 1.2vw, 15px);
+    font-weight: 400;
+    letter-spacing: 0.8px;
+    margin: 0 0 6px;
+    text-shadow: 0 2px 6px #03050b;
+}
+
+.journey-instructions small {
+    display: block;
+    color: #8196a6;
+    font-size: 11px;
+    font-weight: 400;
+    margin: 0;
+}
+
+/* Animated click indicator */
+
+.journey-instructions::after {
+    content: "";
+    display: block;
+    width: 10px;
+    height: 10px;
+    margin: 12px auto 0;
+
+    border: 1px solid #56c9e2;
+    border-radius: 50%;
+    background: #168ba4;
+
+    animation: brainClickPulse 1.5s infinite;
+}
+
+@keyframes brainClickPulse {
+    from {
+        box-shadow: 0 0 0 0 #168ba4;
+    }
+
+    to {
+        box-shadow: 0 0 0 8px transparent;
+    }
+}
+
+@media (max-width: 760px) {
+    .journey-interface .journey-instructions {
+        bottom: 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .journey-instructions::after {
+        animation: none;
     }
 }
