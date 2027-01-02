@@ -15,12 +15,10 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
-  min-width: 320px;
-  min-height: 100vh;
-  margin: 0;
-  background: linear-gradient(135deg, #e7d0ff 0%, #ffd4eb 35%, #d9c7ff 68%, #ffcae5 100%) fixed;
-  background-size: 300% 300%;
-  animation: page-gradient-flow 14s ease-in-out infinite;
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background: #03050b;
 }
 
 @keyframes page-gradient-flow {

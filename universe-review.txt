@@ -1,0 +1,2581 @@
+﻿
+===== AIProcessingEnvironment.jsx =====
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { RoundedBox, Line } from "@react-three/drei";
+import { Object3D } from "three";
+
+const stations = [
+    -90, -120, -150, -180,
+    -210, -240, -270, -300,
+    -330, -360, -390, -420,
+    -450, -480, -510
+];
+
+function Processor({ position }) {
+    const core = useRef(null);
+
+    useFrame(({ clock }) => {
+        if (!core.current) return;
+
+        core.current.emissiveIntensity =
+            0.65 + Math.sin(clock.elapsedTime * 1.5) * 0.2;
+    });
+
+    return (
+        <group position={position}>
+
+            {/* Processor substrate */}
+            <RoundedBox
+                args={[7, 0.35, 7]}
+                radius={0.08}
+            >
+                <meshStandardMaterial
+                    color="#152c28"
+                    metalness={0.35}
+                    roughness={0.6}
+                />
+            </RoundedBox>
+
+            {/* Metallic processor casing */}
+            <RoundedBox
+                args={[5.4, 0.7, 5.4]}
+                position={[0, 0.5, 0]}
+                radius={0.1}
+            >
+                <meshStandardMaterial
+                    color="#a8b4c0"
+                    metalness={0.95}
+                    roughness={0.28}
+                />
+            </RoundedBox>
+
+            {/* Central silicon surface */}
+            <RoundedBox
+                args={[3.5, 0.12, 3.5]}
+                position={[0, 0.92, 0]}
+                radius={0.04}
+            >
+                <meshStandardMaterial
+                    ref={core}
+                    color="#10202b"
+                    metalness={0.8}
+                    roughness={0.22}
+                    emissive="#0891b2"
+                    emissiveIntensity={0.65}
+                />
+            </RoundedBox>
+
+            {/* Gold connector pins */}
+            {[0, 1, 2, 3].map(side => (
+                <group
+                    key={side}
+                    rotation={[0, side * Math.PI / 2, 0]}
+                >
+                    {Array.from({ length: 12 }, (_, i) => (
+                        <mesh
+                            key={i}
+                            position={[
+                                -2.75 + i * 0.5,
+                                0.23,
+                                3.1
+                            ]}
+                        >
+                            <boxGeometry
+                                args={[0.15, 0.08, 0.65]}
+                            />
+
+                            <meshStandardMaterial
+                                color="#c8a45d"
+                                metalness={0.95}
+                                roughness={0.3}
+                            />
+                        </mesh>
+                    ))}
+                </group>
+            ))}
+
+            {/* Detailed silicon pathways */}
+            {Array.from({ length: 7 }, (_, i) => (
+                <mesh
+                    key={i}
+                    position={[
+                        -1.2 + i * 0.4,
+                        1,
+                        0
+                    ]}
+                >
+                    <boxGeometry
+                        args={[0.025, 0.015, 2.8]}
+                    />
+
+                    <meshBasicMaterial
+                        color="#67e8f9"
+                        toneMapped={false}
+                    />
+                </mesh>
+            ))}
+
+        </group>
+    );
+}
+
+function CoolingModule({ position }) {
+    return (
+        <group position={position}>
+
+            <RoundedBox
+                args={[4, 0.4, 6]}
+                radius={0.06}
+            >
+                <meshStandardMaterial
+                    color="#64748b"
+                    metalness={0.9}
+                    roughness={0.35}
+                />
+            </RoundedBox>
+
+            {/* Aluminium cooling fins */}
+            {Array.from({ length: 12 }, (_, i) => (
+                <mesh
+                    key={i}
+                    position={[
+                        -1.65 + i * 0.3,
+                        0.85,
+                        0
+                    ]}
+                >
+                    <boxGeometry
+                        args={[0.12, 1.3, 5.8]}
+                    />
+
+                    <meshStandardMaterial
+                        color="#8996a5"
+                        metalness={0.95}
+                        roughness={0.3}
+                    />
+                </mesh>
+            ))}
+
+        </group>
+    );
+}
+
+export default function AIProcessingEnvironment() {
+    const signals = useRef(null);
+
+    const dummy = useMemo(
+        () => new Object3D(),
+        []
+    );
+
+    const lanes = [-16, -13, -10, 10, 13, 16];
+
+    useFrame(({ clock, camera }) => {
+        if (!signals.current) return;
+
+        signals.current.visible =
+            camera.position.z < -60;
+
+        if (!signals.current.visible) return;
+
+        for (let i = 0; i < 60; i++) {
+            const progress =
+                (clock.elapsedTime * 0.09 + i / 60) % 1;
+
+            dummy.position.set(
+                lanes[i % lanes.length],
+                -7.68,
+                -65 - progress * 460
+            );
+
+            dummy.updateMatrix();
+
+            signals.current.setMatrixAt(
+                i,
+                dummy.matrix
+            );
+        }
+
+        signals.current.instanceMatrix.needsUpdate = true;
+    });
+
+    return (
+        <group>
+
+            {/* Main motherboard */}
+           <mesh position={[0, -8, -295]}>
+    <boxGeometry args={[42, 0.5, 460]} />
+                <meshStandardMaterial
+                    color="#101c20"
+                    metalness={0.55}
+                    roughness={0.48}
+                />
+            </mesh>
+
+            {/* Continuous copper circuit traces */}
+            {lanes.map(x => (
+                <Line
+                    key={x}
+                    points={[
+                        [x, -7.73, -65],
+                        [x, -7.73,-525]
+                    ]}
+                    color="#967444"
+                    lineWidth={2}
+                />
+            ))}
+
+            {/* Illuminated circuit traces */}
+            {[-13, 13].map(x => (
+                <Line
+                    key={x}
+                    points={[
+                        [x, -7.69, -65],
+                        [x, -7.69,-525]
+                    ]}
+                    color="#0891b2"
+                    lineWidth={1.5}
+                />
+            ))}
+
+            {stations.map((z, index) => (
+                <group key={z}>
+
+                    <Processor
+                        position={[
+                            index % 2 === 0 ? -14 : 14,
+                            -7.4,
+                            z
+                        ]}
+                    />
+
+                    <CoolingModule
+                        position={[
+                            index % 2 === 0 ? 14 : -14,
+                            -7.4,
+                            z
+                        ]}
+                    />
+
+                    {/* Circuit connections */}
+                    {[-1, 1].map(side => (
+                        <Line
+                            key={side}
+                            points={[
+                                [side * 10, -7.7, z - 5],
+                                [side * 10, -7.7, z - 2],
+                                [side * 14, -7.7, z]
+                            ]}
+                            color="#22d3ee"
+                            lineWidth={1.4}
+                        />
+                    ))}
+
+                </group>
+            ))}
+
+            {/* Travelling electrical pulses */}
+            <instancedMesh
+                ref={signals}
+                args={[undefined, undefined, 60]}
+                frustumCulled={false}
+                visible={false}
+            >
+                <boxGeometry args={[0.07, 0.04, 1.3]} />
+
+                <meshBasicMaterial
+                    color={[0.4, 2, 3]}
+                    toneMapped={false}
+                />
+            </instancedMesh>
+
+        </group>
+    );
+}
+
+===== BenefitsUniverse.jsx =====
+import { useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Text, RoundedBox, Line } from "@react-three/drei";
+import { MathUtils } from "three";
+
+import { benefits } from "../../../../data/siteContent.js";
+import AnalyticsVisual from "../analytics/AnalyticsVisual.jsx";
+
+function MechanicalGear({ position, direction = 1 }) {
+    const gear = useRef(null);
+
+    useFrame((_, delta) => {
+        if (gear.current) {
+            gear.current.rotation.z += delta * direction * 0.5;
+        }
+    });
+
+    return (
+        <group ref={gear} position={position}>
+            <mesh rotation={[Math.PI / 2, 0, 0]}>
+                <cylinderGeometry args={[0.65, 0.65, 0.25, 32]} />
+                <meshStandardMaterial
+                    color="#a8b4c0"
+                    metalness={0.95}
+                    roughness={0.28}
+                />
+            </mesh>
+
+            {Array.from({ length: 12 }, (_, i) => {
+                const angle = i * Math.PI / 6;
+
+                return (
+                    <mesh
+                        key={i}
+                        position={[
+                            Math.cos(angle) * 0.68,
+                            Math.sin(angle) * 0.68,
+                            0
+                        ]}
+                        rotation={[0, 0, angle]}
+                    >
+                        <boxGeometry args={[0.25, 0.22, 0.25]} />
+                        <meshStandardMaterial
+                            color="#8996a5"
+                            metalness={0.9}
+                            roughness={0.3}
+                        />
+                    </mesh>
+                );
+            })}
+
+            <mesh position={[0, 0, 0.15]}>
+                <circleGeometry args={[0.25, 32]} />
+                <meshBasicMaterial color="#67e8f9" />
+            </mesh>
+        </group>
+    );
+}
+
+function AutomationVisual() {
+    return (
+        <group>
+            <MechanicalGear position={[-0.7, 0.8, 0]} />
+
+            <MechanicalGear
+                position={[0.7, 0.8, 0]}
+                direction={-1}
+            />
+        </group>
+    );
+}
+
+function GrowthVisual({ active }) {
+    const modules = useRef([]);
+
+    useFrame(({ clock }, delta) => {
+        modules.current.forEach((module, i) => {
+            if (!module) return;
+
+            module.position.y = MathUtils.damp(
+                module.position.y,
+                0.3 + i * 0.35 +
+                (active ? i * 0.15 : 0),
+                4,
+                delta
+            );
+
+            module.position.z =
+                Math.sin(clock.elapsedTime + i) * 0.06;
+        });
+    });
+
+    return (
+        <group>
+            {[0, 1, 2, 3].map(i => (
+                <group
+                    key={i}
+                    ref={element => {
+                        modules.current[i] = element;
+                    }}
+                    position={[-1.2 + i * 0.8, 0, 0]}
+                >
+                    <RoundedBox
+                        args={[0.65, 0.5, 0.65]}
+                        radius={0.05}
+                    >
+                        <meshStandardMaterial
+                            color="#8294a6"
+                            metalness={0.85}
+                            roughness={0.28}
+                        />
+                    </RoundedBox>
+
+                    <mesh position={[0, 0.26, 0]}>
+                        <boxGeometry args={[0.45, 0.025, 0.45]} />
+                        <meshBasicMaterial color="#2dd4bf" />
+                    </mesh>
+                </group>
+            ))}
+        </group>
+    );
+}
+
+const nodePositions = [
+    [-1.2, 0.4, 0],
+    [-0.7, 1.3, 0],
+    [0, 0.8, 0],
+    [0.7, 1.3, 0],
+    [1.2, 0.4, 0]
+];
+
+function InsightsVisual() {
+    const nodes = useRef([]);
+
+    useFrame(({ clock }) => {
+        nodes.current.forEach((node, i) => {
+            if (!node) return;
+
+            node.emissiveIntensity =
+                0.7 + Math.sin(clock.elapsedTime * 3 - i) * 0.5;
+        });
+    });
+
+    return (
+        <group>
+            {nodePositions.map((position, i) => (
+                <group key={i} position={position}>
+                    <mesh>
+                        <sphereGeometry args={[0.16, 16, 12]} />
+                        <meshStandardMaterial
+                            ref={element => {
+                                nodes.current[i] = element;
+                            }}
+                            color="#818cf8"
+                            emissive="#6366f1"
+                            emissiveIntensity={0.7}
+                            metalness={0.5}
+                            roughness={0.25}
+                        />
+                    </mesh>
+                </group>
+            ))}
+
+            {nodePositions.slice(0, -1).map((position, i) => (
+                <Line
+                    key={i}
+                    points={[position, nodePositions[i + 1]]}
+                    color="#67e8f9"
+                    lineWidth={1.5}
+                />
+            ))}
+        </group>
+    );
+}
+
+function BenefitObject({ benefit }) {
+    const visual = useRef(null);
+    const [active, setActive] = useState(false);
+
+    useFrame((_, delta) => {
+        if (!visual.current) return;
+
+        const scale = MathUtils.damp(
+            visual.current.scale.x,
+            active ? 1.2 : 1,
+            4,
+            delta
+        );
+
+        visual.current.scale.setScalar(scale);
+    });
+
+    return (
+        <group
+            onClick={event => {
+                event.stopPropagation();
+                setActive(previous => !previous);
+            }}
+            onPointerOver={() => {
+                document.body.style.cursor = "pointer";
+            }}
+            onPointerOut={() => {
+                document.body.style.cursor = "";
+            }}
+        >
+            {/* Electronic foundation */}
+            <RoundedBox
+                args={[4.5, 0.18, 2.2]}
+                position={[0, 0.8, -0.1]}
+                radius={0.06}
+            >
+                <meshStandardMaterial
+                    color="#263746"
+                    metalness={0.85}
+                    roughness={0.35}
+                />
+            </RoundedBox>
+
+            {/* Interactive visual */}
+            <group ref={visual} position={[0, 1, 0]}>
+                {benefit.icon === "sales" && (
+                    <AnalyticsVisual />
+                )}
+
+                {benefit.icon === "automation" && (
+                    <AutomationVisual />
+                )}
+
+                {benefit.icon === "growth" && (
+                    <GrowthVisual active={active} />
+                )}
+
+                {benefit.icon === "insights" && (
+                    <InsightsVisual />
+                )}
+            </group>
+
+            <Text
+                position={[0, 0.25, 0.15]}
+                fontSize={0.38}
+                maxWidth={4.5}
+                textAlign="center"
+                color="#ffffff"
+            >
+                {benefit.title}
+            </Text>
+
+            <Text
+                position={[0, -0.8, 0.15]}
+                fontSize={0.27}
+                maxWidth={4.6}
+                lineHeight={1.5}
+                textAlign="center"
+                color="#dce6f2"
+            >
+                {benefit.text}
+            </Text>
+        </group>
+    );
+}
+
+export default function BenefitsUniverse() {
+    return (
+        <group position={[0, 0, -165]}>
+            <Text
+                position={[0, 6, 0]}
+                fontSize={0.9}
+                color="#ffffff"
+            >
+                What XYLO4AI Delivers
+            </Text>
+
+            <Text
+                position={[0, 4.8, 0]}
+                fontSize={0.34}
+                maxWidth={18}
+                textAlign="center"
+                color="#b9c9db"
+            >
+                We design and deploy intelligent AI systems
+                that turn ideas into scalable, real-world products.
+            </Text>
+
+            {benefits.map((benefit, index) => (
+                <group
+                    key={benefit.title}
+                    position={[
+                        index % 2 === 0 ? -4 : 4,
+                        index < 2 ? 0.8 : -4.2,
+                        0
+                    ]}
+                >
+                    <BenefitObject benefit={benefit} />
+                </group>
+            ))}
+        </group>
+    );
+}
+
+===== ConsultationUniverse.jsx =====
+import { useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Text, RoundedBox, Line } from "@react-three/drei";
+import { MathUtils } from "three";
+
+import IntelligenceCore from "./IntelligenceCore.jsx";
+
+export default function ConsultationUniverse() {
+    const scene = useRef(null);
+    const processor = useRef(null);
+
+    const [visible, setVisible] = useState(false);
+    const [hovered, setHovered] = useState(false);
+
+    useFrame(({ camera, clock }, delta) => {
+        const active =
+            camera.position.z < -285 &&
+            camera.position.z > -315;
+
+        if (active !== visible) {
+            setVisible(active);
+        }
+
+        if (scene.current) {
+            const scale = MathUtils.damp(
+                scene.current.scale.x,
+                1,
+                5,
+                delta
+            );
+
+            scene.current.scale.setScalar(scale);
+        }
+
+        if (processor.current) {
+            processor.current.rotation.y += delta * 0.2;
+
+            processor.current.position.y =
+                Math.sin(clock.elapsedTime) * 0.25;
+        }
+    });
+
+    if (!visible) return null;
+
+    return (
+        <group position={[0, 0, -330]}>
+
+            <group ref={scene} scale={0.01}>
+
+                {/* Original consultation content */}
+
+                <group position={[-6, 0, 0]}>
+
+                    <Text
+                        position={[0, 6, 0]}
+                        fontSize={0.4}
+                        color="#67e8f9"
+                    >
+                        Your next step
+                    </Text>
+
+                    <Text
+                        position={[0, 3.8, 0]}
+                        fontSize={0.85}
+                        maxWidth={11}
+                        textAlign="center"
+                        lineHeight={1.2}
+                        color="#ffffff"
+                    >
+                        Ready to Install AI Systems That Generate Revenue?
+                    </Text>
+
+                    <Text
+                        position={[0, 1.3, 0]}
+                        fontSize={0.42}
+                        maxWidth={10}
+                        textAlign="center"
+                        lineHeight={1.5}
+                        color="#cbd5e1"
+                    >
+                        Most companies sell tools. XYLO4AI builds systems that drive real business outcomes.
+                    </Text>
+
+                    {/* Consultation benefits */}
+
+                    {[
+                        "Free initial consultation",
+                        "Custom AI strategy for your business",
+                        "ROI analysis and timeline",
+                        "No commitment required"
+                    ].map((item, index) => (
+                        <group
+                            key={item}
+                            position={[
+                                -4.8,
+                                -0.3 - index * 0.8,
+                                0
+                            ]}
+                        >
+                            <mesh>
+                                <sphereGeometry
+                                    args={[0.09, 16, 16]}
+                                />
+
+                                <meshBasicMaterial
+                                    color="#67e8f9"
+                                />
+                            </mesh>
+
+                            <Text
+                                position={[0.4, 0, 0]}
+                                anchorX="left"
+                                fontSize={0.38}
+                                color="#e2e8f0"
+                            >
+                                {item}
+                            </Text>
+                        </group>
+                    ))}
+
+                    {/* Physical 3D booking button */}
+
+                    <group
+                        position={[0, -4, 0.3]}
+
+                        onPointerOver={() => {
+                            setHovered(true);
+                            document.body.style.cursor = "pointer";
+                        }}
+
+                        onPointerOut={() => {
+                            setHovered(false);
+                            document.body.style.cursor = "";
+                        }}
+
+                        onClick={(event) => {
+                            event.stopPropagation();
+
+                            window.dispatchEvent(
+                                new CustomEvent("ai-open-booking")
+                            );
+                        }}
+                    >
+                        <RoundedBox
+                            args={[7, 1.1, 0.25]}
+                            radius={0.12}
+                        >
+                            <meshStandardMaterial
+                                color={
+                                    hovered
+                                        ? "#0891b2"
+                                        : "#102b40"
+                                }
+                                emissive="#0891b2"
+                                emissiveIntensity={
+                                    hovered ? 0.9 : 0.25
+                                }
+                                metalness={0.65}
+                                roughness={0.3}
+                            />
+                        </RoundedBox>
+
+                        <Text
+                            position={[0, 0, 0.16]}
+                            fontSize={0.43}
+                            color="#ffffff"
+                        >
+                            Book Your Free Demo â†’
+                        </Text>
+
+                    </group>
+
+                    <Text
+                        position={[0, -5.5, 0]}
+                        fontSize={0.3}
+                        maxWidth={10}
+                        textAlign="center"
+                        color="#94a3b8"
+                    >
+                        Join 100+ founders whoâ€™ve transformed their businesses with AI
+                    </Text>
+
+                </group>
+
+                {/* Interactive AI processing model */}
+
+                <group position={[7, 0, 0]}>
+
+                    <group ref={processor} scale={1.4}>
+                        <IntelligenceCore />
+                    </group>
+
+                    {/* Metallic processor foundation */}
+
+                    <RoundedBox
+                        position={[0, -4, 0]}
+                        args={[9, 0.5, 7]}
+                        radius={0.12}
+                    >
+                        <meshStandardMaterial
+                            color="#263746"
+                            metalness={0.9}
+                            roughness={0.3}
+                        />
+                    </RoundedBox>
+
+                    <pointLight
+                        position={[0, 2, 4]}
+                        color="#67e8f9"
+                        intensity={15}
+                        distance={15}
+                    />
+
+                    {/* Electronic connections */}
+
+                    {[-3, -1, 1, 3].map(x => (
+                        <Line
+                            key={x}
+                            points={[
+                                [x, -3.7, 3],
+                                [x, -3.7, 1],
+                                [0, -3.7, 0]
+                            ]}
+                            color="#22d3ee"
+                            lineWidth={2}
+                        />
+                    ))}
+
+                </group>
+
+            </group>
+        </group>
+    );
+}
+
+===== ContactTerminal.jsx =====
+import "./ContactTerminal.css";
+
+export default function ContactTerminal({
+    contact,
+    setContact,
+    contactStatus,
+    isSendingContact,
+    submitContact
+}) {
+    return (
+        <div className="communication-terminal">
+
+            <div className="terminal-heading">
+                <span className="terminal-indicator" />
+
+                <span>COMMUNICATION SYSTEM ONLINE</span>
+            </div>
+
+            <h2>Let's Talk</h2>
+
+            <p className="terminal-description">
+                Connect with our AI team.
+            </p>
+
+            <form
+                className="terminal-form"
+                onSubmit={submitContact}
+            >
+                <label>
+                    FULL NAME
+
+                    <input
+                        autoComplete="name"
+                        required
+                        value={contact.name}
+                        onChange={event =>
+                            setContact(previous => ({
+                                ...previous,
+                                name: event.target.value
+                            }))
+                        }
+                    />
+                </label>
+
+                <label>
+                    EMAIL ADDRESS
+
+                    <input
+                        type="email"
+                        autoComplete="email"
+                        required
+                        value={contact.email}
+                        onChange={event =>
+                            setContact(previous => ({
+                                ...previous,
+                                email: event.target.value
+                            }))
+                        }
+                    />
+                </label>
+
+                <label>
+                    YOUR MESSAGE
+
+                    <textarea
+                        rows={3}
+                        required
+                        value={contact.message}
+                        onChange={event =>
+                            setContact(previous => ({
+                                ...previous,
+                                message: event.target.value
+                            }))
+                        }
+                    />
+                </label>
+
+                <button
+                    className="terminal-submit"
+                    type="submit"
+                    disabled={isSendingContact}
+                >
+                    {isSendingContact
+                        ? "Processing..."
+                        : "Submit Message â†’"}
+                </button>
+
+                {contactStatus && (
+                    <p className="terminal-status" role="status">
+                        {contactStatus}
+                    </p>
+                )}
+            </form>
+        </div>
+    );
+}
+
+===== ContactUniverse.jsx =====
+import { useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import { RoundedBox, Text, Line, Html } from "@react-three/drei";
+
+import ContactTerminal from "./ContactTerminal.jsx";
+import { saveLead } from "../../../../services/leadService.js";
+
+function CommunicationProcessor() {
+    const core = useRef(null);
+    const signals = useRef([]);
+
+    useFrame(({ clock }, delta) => {
+        if (core.current) {
+            core.current.rotation.y += delta * 0.25;
+        }
+
+        signals.current.forEach((signal, index) => {
+            if (!signal) return;
+
+            const progress =
+                (clock.elapsedTime * 0.5 + index / 8) % 1;
+
+            signal.position.z = 5 - progress * 10;
+        });
+    });
+
+    return (
+        <group>
+            {/* Metallic foundation */}
+
+            <RoundedBox
+                args={[12, 0.5, 12]}
+                position={[0, -4, 0]}
+                radius={0.15}
+            >
+                <meshStandardMaterial
+                    color="#263746"
+                    metalness={0.85}
+                    roughness={0.3}
+                />
+            </RoundedBox>
+
+            {/* Central communication processor */}
+
+            <group ref={core} position={[0, -2, 0]}>
+
+                <RoundedBox
+                    args={[3, 3, 3]}
+                    radius={0.2}
+                >
+                    <meshStandardMaterial
+                        color="#64748b"
+                        metalness={0.9}
+                        roughness={0.25}
+                    />
+                </RoundedBox>
+
+                <RoundedBox
+                    args={[2.4, 2.4, 0.1]}
+                    position={[0, 0, 1.55]}
+                    radius={0.1}
+                >
+                    <meshStandardMaterial
+                        color="#081827"
+                        emissive="#0891b2"
+                        emissiveIntensity={0.5}
+                    />
+                </RoundedBox>
+
+                <Text
+                    position={[0, 0.3, 1.65]}
+                    fontSize={0.7}
+                    color="#67e8f9"
+                >
+                    AI
+                </Text>
+
+                <Text
+                    position={[0, -0.5, 1.65]}
+                    fontSize={0.2}
+                    color="#ffffff"
+                >
+                    XYLO4AI
+                </Text>
+
+            </group>
+
+            {/* Electronic communication pathways */}
+
+            {Array.from({ length: 8 }, (_, index) => {
+                const x = -4.2 + index * 1.2;
+
+                return (
+                    <group key={index}>
+
+                        <Line
+                            points={[
+                                [x, -3.7, 5],
+                                [x, -3.7, -5]
+                            ]}
+                            color="#0891b2"
+                            lineWidth={2}
+                        />
+
+                        <mesh
+                            ref={element => {
+                                signals.current[index] = element;
+                            }}
+                            position={[x, -3.6, 0]}
+                        >
+                            <boxGeometry
+                                args={[0.12, 0.12, 0.8]}
+                            />
+
+                            <meshBasicMaterial
+                                color="#67e8f9"
+                                toneMapped={false}
+                            />
+                        </mesh>
+
+                    </group>
+                );
+            })}
+
+            <pointLight
+                position={[0, 2, 3]}
+                color="#67e8f9"
+                intensity={12}
+                distance={15}
+            />
+
+        </group>
+    );
+}
+
+export default function ContactUniverse() {
+    const [contact, setContact] = useState({
+    name: "",
+    email: "",
+    message: ""
+});
+
+const [contactStatus, setContactStatus] = useState("");
+const [isSendingContact, setIsSendingContact] = useState(false);
+
+function submitContact(event) {
+    event.preventDefault();
+
+    setIsSendingContact(true);
+    setContactStatus("");
+
+    try {
+        const result = saveLead(contact);
+
+        setContactStatus(result.message);
+
+        setContact({
+            name: "",
+            email: "",
+            message: ""
+        });
+    } catch (error) {
+        setContactStatus(error.message);
+    } finally {
+        setIsSendingContact(false);
+    }
+}
+    const previous = useRef(false);
+    const [visible, setVisible] = useState(false);
+
+    useFrame(({ camera }) => {
+        const active =
+            camera.position.z < -345 &&
+            camera.position.z > -375;
+
+        if (previous.current !== active) {
+            previous.current = active;
+
+            setVisible(active);
+
+            window.dispatchEvent(
+                new CustomEvent("ai-contact-visibility", {
+                    detail: active
+                })
+            );
+        }
+    });
+
+        if (!visible) return null;
+
+    return (
+        <group position={[0, 0, -385]}>
+
+            {/* Left side contact information */}
+
+            <group position={[-9, 2, 0]}>
+
+                <Text
+                    position={[0, 5, 0]}
+                    fontSize={0.4}
+                    color="#67e8f9"
+                >
+                    CONTACT US
+                </Text>
+
+                <Text
+                    position={[0, 3, 0]}
+                    fontSize={0.8}
+                    maxWidth={12}
+                    textAlign="center"
+                    color="#ffffff"
+                >
+                    Have a question or want to explore how AI can scale your business?
+                </Text>
+
+                <Text
+                    position={[0, 0.5, 0]}
+                    fontSize={0.45}
+                    maxWidth={11}
+                    textAlign="center"
+                    color="#cbd5e1"
+                >
+                    Reach out to us directly â€” weâ€™d love to talk.
+                </Text>
+
+                <Text
+                    position={[0, -1, 0]}
+                    fontSize={0.45}
+                    color="#67e8f9"
+                >
+                    xylo4ai@xyloinc.com
+                </Text>
+
+                <Text
+                    position={[0, -2, 0]}
+                    fontSize={0.45}
+                    color="#ffffff"
+                >
+                    +91 97311 75646
+                </Text>
+
+                <Text
+                    position={[0, -3, 0]}
+                    fontSize={0.45}
+                    color="#ffffff"
+                >
+                    +1 (223) 312-1415
+                </Text>
+
+                <Text
+                    position={[0, -4, 0]}
+                    fontSize={0.35}
+                    color="#94a3b8"
+                >
+                    We usually respond within 24 hours.
+                </Text>
+
+            </group>
+
+            {/* Physical communication processor */}
+
+            <group
+                position={[-9, -4, -2]}
+                scale={0.65}
+            >
+                <CommunicationProcessor />
+            </group>
+{/* Physical contact terminal */}
+
+<group position={[9, 0, 0]}>
+
+    
+
+    <Html
+        transform
+        position={[0, 0, 0.3]}
+        distanceFactor={10}
+    >
+        <ContactTerminal
+            contact={contact}
+            setContact={setContact}
+            contactStatus={contactStatus}
+            isSendingContact={isSendingContact}
+            submitContact={submitContact}
+        />
+    </Html>
+
+</group>
+        </group>
+    );
+}
+
+
+===== DigitalUniverse.jsx =====
+import { useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Text, Html } from "@react-three/drei";
+import { MathUtils } from "three";
+
+import RobotGuide from "./RobotGuide.jsx";
+import BenefitsUniverse from "./BenefitsUniverse.jsx";
+
+import {
+    journeyState
+} from "../../interactions/journeyState.js";
+
+import {
+    tunnelPath,
+    journeyLength,
+    arrivalDistance
+} from "../../effects/DigitalTunnel.jsx";
+
+import "./DigitalUniverse.css";
+import SolutionsUniverse from "./SolutionsUniverse.jsx";
+import IndustriesUniverse from "./IndustriesUniverse.jsx";
+import ConsultationUniverse from "./ConsultationUniverse.jsx";
+import ContactUniverse from "./ContactUniverse.jsx";
+import FooterUniverse from "./FooterUniverse.jsx";
+import {
+    navigateTo,
+    destinations
+} from "../../interactions/journeyNavigation.js";
+
+function travelToZ(z) {
+    let closest = Infinity;
+    let distance = 0;
+
+    for (let i = 0; i <= 1000; i++) {
+        const t = i / 1000;
+        const point = tunnelPath.getPointAt(t);
+        const difference = Math.abs(point.z - z);
+
+        if (difference < closest) {
+            closest = difference;
+            distance = t * journeyLength;
+        }
+    }
+
+    journeyState.travel = MathUtils.clamp(
+        distance - arrivalDistance,
+        0,
+        journeyLength - arrivalDistance - 5
+    );
+}
+
+export default function DigitalUniverse({ compact }) {
+    const introduction = useRef(null);
+    const benefits = useRef(null);
+
+    const [entered, setEntered] = useState(false);
+    const enteredRef = useRef(false);
+
+    useFrame(({ camera }, delta) => {
+        const z = camera.position.z;
+
+        if (enteredRef.current !== journeyState.entered) {
+            enteredRef.current = journeyState.entered;
+            setEntered(journeyState.entered);
+        }
+
+        const showIntroduction =
+            z < -75 && z > -120;
+
+        const showBenefits =
+            z < -130 && z > -160;
+
+        if (introduction.current) {
+            const scale = MathUtils.damp(
+                introduction.current.scale.x,
+                showIntroduction ? 1 : 0,
+                5,
+                delta
+            );
+
+            introduction.current.scale.setScalar(scale);
+
+            introduction.current.visible =
+                scale > 0.01;
+        }
+
+        if (benefits.current) {
+            const scale = MathUtils.damp(
+                benefits.current.scale.x,
+                showBenefits ? 1 : 0,
+                5,
+                delta
+            );
+
+            benefits.current.scale.setScalar(scale);
+
+            benefits.current.visible =
+                scale > 0.01;
+        }
+    });
+
+    return (
+        <>
+            {/* Clean company introduction */}
+            <group position={[0, 0, -125]}>
+                <group
+                    ref={introduction}
+                    scale={0}
+                    visible={false}
+                >
+                    {/* Subtle background illumination */}
+                    <pointLight
+                        position={[6, 3, 5]}
+                        color="#b8eaff"
+                        intensity={8}
+                        distance={15}
+                    />
+
+                    {/* Original robot image */}
+                    <group
+                        position={[5, 0, 2]}
+                        scale={compact ? 0.85 : 1.15}
+                    >
+                        <RobotGuide />
+                    </group>
+
+                   {/* Original company content */}
+<group position={[-7, 0, 1]}>
+
+    <Text
+        position={[0, 6.5, 0]}
+        fontSize={1.4}
+        fontWeight={700}
+        color="#ffffff"
+    >
+        XYLO4AI
+    </Text>
+
+    <Text
+        position={[0, 4.9, 0]}
+        fontSize={0.55}
+        color="#67e8f9"
+    >
+        Practical AI for growing businesses
+    </Text>
+
+    <Text
+        position={[0, 2.2, 0]}
+        fontSize={1.35}
+        fontWeight={700}
+        maxWidth={12}
+        textAlign="center"
+        lineHeight={1.15}
+        color="#ffffff"
+    >
+        Transforming Businesses with AI Intelligence
+    </Text>
+
+    <Text
+        position={[0, -1.5, 0]}
+        fontSize={0.65}
+        maxWidth={12}
+        textAlign="center"
+        lineHeight={1.5}
+        color="#e2e8f0"
+    >
+        Install revenue-generating AI inside your
+        business. More sales, less workload,
+        faster growth, smarter decisions.
+    </Text>
+
+    {/* Original statistics */}
+
+    {[
+        ["24/7", "AI Operations"],
+        ["60%", "Cost Reduction"],
+        ["3Ã—", "Faster Growth"]
+    ].map(([value, label], index) => (
+        <group
+            key={label}
+            position={[
+                -4.2 + index * 4.2,
+                -5,
+                0
+            ]}
+        >
+            <Text
+                fontSize={1.15}
+                color="#67e8f9"
+            >
+                {value}
+            </Text>
+
+            <Text
+                position={[0, -1, 0]}
+                fontSize={0.45}
+                color="#ffffff"
+            >
+                {label}
+            </Text>
+        </group>
+    ))}
+
+</group>
+                          
+                       
+
+                    
+                </group>
+            </group>
+
+            {/* Separate benefits destination */}
+            <group position={[0, 0, -165]}>
+                <group
+                    ref={benefits}
+                    scale={0}
+                    visible={false}
+                >
+                    <group position={[0, 0, 165]}>
+                        <BenefitsUniverse />
+                    </group>
+                </group>
+            </group>
+            <SolutionsUniverse />
+
+            <IndustriesUniverse />
+
+            <ConsultationUniverse />
+
+            <ContactUniverse />
+
+            <FooterUniverse travelToZ={travelToZ} />
+
+            {/* Visible navigation */}
+            {entered && (
+                <Html fullscreen style={{ pointerEvents: "none" }}>
+                    <div className="universe-navigation">
+                        <button
+    type="button"
+    onClick={() => navigateTo("consultation")}
+>
+    Start AI Journey
+</button>
+
+<button
+    type="button"
+    onClick={() => navigateTo("solutions")}
+>
+    View Solutions
+</button>
+
+                        {[
+                            ["Introduction", -100],
+                            ["Benefits", -145],
+                            ["AI Solutions", -190],
+                            ["Industries", -250],
+                            ["Consultation", -300],
+                            ["Contact", -360],
+                            ["Footer", -420]
+                        ].map(([label, destination]) => (
+                            <button
+                                key={label}
+                                type="button"
+                                onClick={() => travelToZ(destination)}
+                            >
+                                {label}
+                            </button>
+                        ))}
+
+                    </div>
+                </Html>
+            )}
+
+        </>
+    );
+}
+
+===== EnergyStreams.jsx =====
+import { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+
+import {
+    CatmullRomCurve3,
+    Vector3,
+    Object3D
+} from "three";
+
+import { Line } from "@react-three/drei";
+
+export default function EnergyStreams({ compact }) {
+    const signals = useRef(null);
+
+    const count = compact ? 40 : 100;
+
+    const dummy = useMemo(
+        () => new Object3D(),
+        []
+    );
+
+    const point = useMemo(
+        () => new Vector3(),
+        []
+    );
+
+    const curves = useMemo(() => {
+        return Array.from({ length: 12 }, (_, index) => {
+            const angle =
+                index / 12 * Math.PI * 2;
+
+            return new CatmullRomCurve3([
+                new Vector3(
+                    Math.cos(angle) * 10,
+                    Math.sin(angle) * 7,
+                    15
+                ),
+
+                new Vector3(
+                    Math.cos(angle + 0.4) * 7,
+                    Math.sin(angle + 0.4) * 5,
+                    8
+                ),
+
+                new Vector3(
+                    Math.cos(angle + 0.8) * 4,
+                    Math.sin(angle + 0.8) * 3,
+                    3
+                ),
+
+                new Vector3(
+                    Math.cos(angle) * 1.4,
+                    Math.sin(angle) * 1.4,
+                    0
+                )
+            ]);
+        });
+    }, []);
+
+    const linePoints = useMemo(
+        () => curves.map(curve => curve.getPoints(100)),
+        [curves]
+    );
+
+    useFrame(({ clock }) => {
+        if (!signals.current) return;
+
+        for (let i = 0; i < count; i++) {
+            const curve = curves[i % curves.length];
+
+            const progress =
+                (clock.elapsedTime * 0.25 + i / count) % 1;
+
+            curve.getPointAt(progress, point);
+
+            dummy.position.copy(point);
+            dummy.updateMatrix();
+
+            signals.current.setMatrixAt(i, dummy.matrix);
+        }
+
+        signals.current.instanceMatrix.needsUpdate = true;
+    });
+
+    return (
+        <group>
+            {linePoints.map((points, index) => (
+                <Line
+                    key={index}
+                    points={points}
+                    color={
+                        index % 3 === 0
+                            ? "#818cf8"
+                            : "#22d3ee"
+                    }
+                    lineWidth={1.2}
+                    transparent
+                    opacity={0.55}
+                />
+            ))}
+
+            <instancedMesh
+                ref={signals}
+                args={[undefined, undefined, count]}
+                frustumCulled={false}
+            >
+                <sphereGeometry args={[0.045, 8, 8]} />
+
+                <meshBasicMaterial
+                    color={[0.5, 2.5, 4]}
+                    toneMapped={false}
+                />
+            </instancedMesh>
+        </group>
+    );
+}
+
+===== FooterUniverse.jsx =====
+import { useEffect, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Text, Image } from "@react-three/drei";
+
+import { industries } from "../../../../data/siteContent.js";
+import { useSolutions } from "../../../../providers/SolutionsProvider.jsx";
+
+import {
+    openSolution,
+    openIndustry
+} from "../../interactions/journeyNavigation.js";
+
+function FooterLink({ children, position, onClick }) {
+    const [hovered, setHovered] = useState(false);
+
+    useEffect(() => {
+        return () => {
+            document.body.style.cursor = "";
+        };
+    }, []);
+
+    return (
+        <Text
+            position={position}
+            fontSize={0.42}
+            anchorX="left"
+            color={hovered ? "#67e8f9" : "#cbd5e1"}
+
+            onPointerOver={event => {
+                event.stopPropagation();
+                setHovered(true);
+                document.body.style.cursor = "pointer";
+            }}
+
+            onPointerOut={() => {
+                setHovered(false);
+                document.body.style.cursor = "";
+            }}
+
+            onClick={event => {
+                event.stopPropagation();
+                onClick?.();
+            }}
+        >
+            {children}
+        </Text>
+    );
+}
+
+export default function FooterUniverse({ travelToZ }) {
+    const { solutions } = useSolutions();
+
+    const [visible, setVisible] = useState(false);
+
+    useFrame(({ camera }) => {
+        const active =
+            camera.position.z < -400 &&
+            camera.position.z > -445;
+
+        if (active !== visible) {
+            setVisible(active);
+        }
+    });
+
+    if (!visible) return null;
+
+    return (
+        <group position={[0, 0, -455]}>
+
+            {/* Company identity */}
+
+            <group position={[-15, 3, 0]}>
+
+                <FooterLink
+                    position={[0, 4, 0]}
+                    onClick={() => travelToZ(-100)}
+                >
+                    XYLO4AI
+                </FooterLink>
+
+                <Text
+                    position={[0, 2.8, 0]}
+                    anchorX="left"
+                    fontSize={0.4}
+                    color="#67e8f9"
+                >
+                    Founderâ€™s AI Solutions
+                </Text>
+
+                <Text
+                    position={[0, 0.5, 0]}
+                    anchorX="left"
+                    maxWidth={7}
+                    fontSize={0.42}
+                    lineHeight={1.5}
+                    color="#cbd5e1"
+                >
+                    Intelligence built for founders that drive revenue, reduce workload, and accelerate growth.
+                </Text>
+
+                <FooterLink
+                    position={[0, -2.5, 0]}
+                    onClick={() => {
+                        window.location.href =
+                            "mailto:xylo4ai@xyloinc.com";
+                    }}
+                >
+                    Email Us
+                </FooterLink>
+
+                <FooterLink
+                    position={[0, -3.5, 0]}
+                    onClick={() => travelToZ(-360)}
+                >
+                    Contact Us
+                </FooterLink>
+
+            </group>
+
+            {/* AI solutions */}
+
+            <group position={[-6, 3, 0]}>
+
+                <Text
+                    position={[0, 4, 0]}
+                    anchorX="left"
+                    fontSize={0.65}
+                    color="#67e8f9"
+                >
+                    Solutions
+                </Text>
+
+                {solutions.map((solution, index) => (
+                    <FooterLink
+                        key={solution.id}
+                        position={[
+                            0,
+                            2.5 - index * 1.1,
+                            0
+                        ]}
+                        onClick={() =>
+                            openSolution(solution.id)
+                        }
+                    >
+                        {solution.name}
+                    </FooterLink>
+                ))}
+
+            </group>
+
+            {/* Industries */}
+
+            <group position={[3, 3, 0]}>
+
+                <Text
+                    position={[0, 4, 0]}
+                    anchorX="left"
+                    fontSize={0.65}
+                    color="#67e8f9"
+                >
+                    Industries
+                </Text>
+
+                {industries.map(([name], index) => (
+                    <FooterLink
+                        key={name}
+                        position={[
+                            0,
+                            2.5 - index * 0.85,
+                            0
+                        ]}
+                        onClick={() =>
+                            openIndustry(name)
+                        }
+                    >
+                        {name}
+                    </FooterLink>
+                ))}
+
+            </group>
+
+            {/* Get started */}
+
+            <group position={[11, 3, 0]}>
+
+                <Text
+                    position={[0, 4, 0]}
+                    anchorX="left"
+                    fontSize={0.65}
+                    color="#67e8f9"
+                >
+                    Get Started
+                </Text>
+
+                <FooterLink
+                    position={[0, 2.5, 0]}
+                    onClick={() => {
+                        window.dispatchEvent(
+                            new CustomEvent("ai-open-booking")
+                        );
+                    }}
+                >
+                    Book Your Free Demo
+                </FooterLink>
+
+                <FooterLink
+                    position={[0, 1.4, 0]}
+                    onClick={() => travelToZ(-360)}
+                >
+                    Contact Us
+                </FooterLink>
+
+                <Image
+                    url="/images/footer-ai-badge.png"
+                    position={[1, -1.5, 0]}
+                    scale={[2.2, 2.2]}
+                    transparent
+                />
+
+                <Image
+                    url="/images/footer-support-badge.png"
+                    position={[3.8, -1.5, 0]}
+                    scale={[2.2, 2.2]}
+                    transparent
+                />
+
+            </group>
+
+          
+
+            {/* Copyright information */}
+
+            <Text
+                position={[0, -5.5, 0]}
+                fontSize={0.35}
+                color="#94a3b8"
+                textAlign="center"
+            >
+                Â© 2026 XYLOINC Technology Pvt LTD. All rights reserved.
+            </Text>
+
+            <Text
+                position={[0, -6.5, 0]}
+                fontSize={0.35}
+                color="#67e8f9"
+            >
+                Made with â™¥ by XYLOINC Team
+            </Text>
+
+        </group>
+    );
+}
+
+===== IndustriesUniverse.jsx =====
+import { useEffect, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Text, RoundedBox } from "@react-three/drei";
+import { MathUtils } from "three";
+
+import { industries } from "../../../../data/siteContent.js";
+import {
+    journeySelection
+} from "../../interactions/journeyNavigation.js";
+const colors = [
+    "#38bdf8",
+    "#818cf8",
+    "#2dd4bf",
+    "#fbbf24",
+    "#c084fc",
+    "#60a5fa"
+];
+
+function IndustryModule({
+    industry,
+    index,
+    active,
+    onSelect
+}) {
+    const processor = useRef(null);
+    const cover = useRef(null);
+
+    const color = colors[index % colors.length];
+
+    useFrame(({ clock }, delta) => {
+        if (cover.current) {
+            cover.current.position.y = MathUtils.damp(
+                cover.current.position.y,
+                active ? 1.2 : 0.3,
+                4,
+                delta
+            );
+        }
+
+        if (processor.current) {
+            processor.current.emissiveIntensity =
+                active
+                    ? 1.4 + Math.sin(clock.elapsedTime * 2) * 0.3
+                    : 0.25;
+        }
+    });
+
+    return (
+        <group
+            onClick={(event) => {
+                event.stopPropagation();
+                onSelect();
+            }}
+            onPointerOver={() => {
+                document.body.style.cursor = "pointer";
+            }}
+            onPointerOut={() => {
+                document.body.style.cursor = "";
+            }}
+        >
+            {/* Processor foundation */}
+            <RoundedBox
+                args={[3.8, 0.25, 2.6]}
+                radius={0.08}
+            >
+                <meshStandardMaterial
+                    color="#263746"
+                    metalness={0.8}
+                    roughness={0.35}
+                />
+            </RoundedBox>
+
+            {/* Internal electronic core */}
+            <RoundedBox
+                args={[1.8, 0.3, 1.5]}
+                position={[0, 0.3, 0]}
+                radius={0.06}
+            >
+                <meshStandardMaterial
+                    ref={processor}
+                    color="#102235"
+                    emissive={color}
+                    emissiveIntensity={0.25}
+                    metalness={0.7}
+                    roughness={0.25}
+                />
+            </RoundedBox>
+
+            {/* Opening metallic cover */}
+            <group ref={cover} position={[0, 0.3, 0]}>
+                <RoundedBox
+                    args={[2.6, 0.3, 2]}
+                    radius={0.08}
+                >
+                    <meshStandardMaterial
+                        color="#8294a6"
+                        metalness={0.9}
+                        roughness={0.3}
+                    />
+                </RoundedBox>
+
+                <mesh position={[0, 0.16, 0]}>
+                    <boxGeometry args={[1.7, 0.02, 0.08]} />
+
+                    <meshBasicMaterial color={color} />
+                </mesh>
+            </group>
+
+            {/* Connector pins */}
+            {[-1, 1].map(side => (
+                <group key={side}>
+                    {Array.from({ length: 8 }, (_, i) => (
+                        <mesh
+                            key={i}
+                            position={[
+                                side * 1.6,
+                                0.18,
+                                -0.9 + i * 0.25
+                            ]}
+                        >
+                            <boxGeometry
+                                args={[0.5, 0.08, 0.12]}
+                            />
+
+                            <meshStandardMaterial
+                                color="#c8a45d"
+                                metalness={0.9}
+                                roughness={0.3}
+                            />
+                        </mesh>
+                    ))}
+                </group>
+            ))}
+
+            <Text
+                position={[0, -0.9, 1.4]}
+                fontSize={0.35}
+                maxWidth={4.5}
+                textAlign="center"
+                color={color}
+            >
+                {industry[0]}
+            </Text>
+        </group>
+    );
+}
+
+export default function IndustriesUniverse() {
+    const scene = useRef(null);
+
+    const [visible, setVisible] = useState(false);
+    const [selected, setSelected] = useState(() => {
+    const index = industries.findIndex(
+        ([name]) => name === journeySelection.industryName
+    );
+
+    return index >= 0 ? index : null;
+});
+
+useEffect(() => {
+    function selectIndustry(event) {
+        const index = industries.findIndex(
+            ([name]) => name === event.detail
+        );
+
+        setSelected(index >= 0 ? index : null);
+    }
+
+    window.addEventListener(
+        "ai-select-industry",
+        selectIndustry
+    );
+
+    return () => {
+        window.removeEventListener(
+            "ai-select-industry",
+            selectIndustry
+        );
+    };
+}, []);
+
+    useFrame(({ camera }) => {
+        const active =
+            camera.position.z < -230 &&
+            camera.position.z > -265;
+
+        if (active !== visible) {
+            setVisible(active);
+        }
+    });
+
+    useFrame((_, delta) => {
+        if (!scene.current) return;
+
+        const scale = MathUtils.damp(
+            scene.current.scale.x,
+            1,
+            4,
+            delta
+        );
+
+        scene.current.scale.setScalar(scale);
+    });
+
+    if (!visible) return null;
+
+    return (
+        <group position={[0, 0, -280]}>
+            <group ref={scene} scale={0.01}>
+
+                <Text
+                    position={[0, 6, 0]}
+                    fontSize={0.9}
+                    color="#ffffff"
+                >
+                    Industries
+                </Text>
+
+                {industries.map((industry, index) => (
+                    <group
+                        key={industry[0]}
+                        position={[
+                            (index % 3 - 1) * 5.5,
+                            index < 3 ? 2 : -2,
+                            0
+                        ]}
+                    >
+                        <IndustryModule
+                            industry={industry}
+                            index={index}
+                            active={selected === index}
+                            onSelect={() => {
+                                setSelected(previous =>
+                                    previous === index
+                                        ? null
+                                        : index
+                                );
+                            }}
+                        />
+                    </group>
+                ))}
+
+                {selected !== null && (
+                    <group position={[0, -5.5, 1]}>
+
+                        <Text
+                            fontSize={0.5}
+                            color={colors[selected]}
+                        >
+                            {industries[selected][0]}
+                        </Text>
+
+                        <Text
+                            position={[0, -1, 0]}
+                            fontSize={0.35}
+                            maxWidth={16}
+                            textAlign="center"
+                            color="#e8f0ff"
+                        >
+                            {industries[selected][1]}
+                        </Text>
+
+                    </group>
+                )}
+
+            </group>
+        </group>
+    );
+}
+
+===== IntelligenceCore.jsx =====
+import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { RoundedBox } from "@react-three/drei";
+import { MathUtils } from "three";
+
+export default function IntelligenceCore() {
+    const core = useRef(null);
+    const modules = useRef([]);
+    const expanded = useRef(false);
+
+    useFrame(({ clock }, delta) => {
+        const time = clock.elapsedTime;
+
+        if (core.current) {
+            core.current.rotation.y += delta * 0.15;
+            core.current.position.y =
+                Math.sin(time * 0.8) * 0.15;
+        }
+
+        modules.current.forEach((module, index) => {
+            if (!module) return;
+
+            const angle =
+                index / 8 * Math.PI * 2;
+
+            const radius = expanded.current ? 3.8 : 2.3;
+
+            module.position.x = MathUtils.damp(
+                module.position.x,
+                Math.cos(angle) * radius,
+                3,
+                delta
+            );
+
+            module.position.y = MathUtils.damp(
+                module.position.y,
+                Math.sin(angle) * radius,
+                3,
+                delta
+            );
+
+            module.rotation.z = angle;
+
+            module.rotation.y =
+                Math.sin(time + index) * 0.15;
+        });
+    });
+
+    return (
+        <group
+            onClick={(event) => {
+                event.stopPropagation();
+                expanded.current = !expanded.current;
+            }}
+            onPointerOver={() => {
+                document.body.style.cursor = "pointer";
+            }}
+            onPointerOut={() => {
+                document.body.style.cursor = "";
+            }}
+        >
+            <group ref={core}>
+                <RoundedBox
+                    args={[2.5, 2.5, 0.65]}
+                    radius={0.12}
+                    smoothness={4}
+                >
+                    <meshStandardMaterial
+                        color="#a3b8cc"
+                        metalness={0.9}
+                        roughness={0.28}
+                    />
+                </RoundedBox>
+
+                <RoundedBox
+                    args={[2.1, 2.1, 0.3]}
+                    radius={0.08}
+                    position={[0, 0, 0.4]}
+                >
+                    <meshStandardMaterial
+                        color="#081827"
+                        metalness={0.7}
+                        roughness={0.3}
+                    />
+                </RoundedBox>
+
+                <mesh position={[0, 0, 0.57]}>
+                    <icosahedronGeometry args={[0.65, 1]} />
+
+                    <meshStandardMaterial
+                        color="#164e75"
+                        emissive="#22d3ee"
+                        emissiveIntensity={2}
+                        metalness={0.6}
+                        roughness={0.2}
+                    />
+                </mesh>
+            </group>
+
+            {Array.from({ length: 8 }, (_, index) => (
+                <group
+                    key={index}
+                    ref={(element) => {
+                        modules.current[index] = element;
+                    }}
+                    position={[
+                        Math.cos(index / 8 * Math.PI * 2) * 2.3,
+                        Math.sin(index / 8 * Math.PI * 2) * 2.3,
+                        0
+                    ]}
+                >
+                    <RoundedBox
+                        args={[0.9, 0.55, 0.3]}
+                        radius={0.06}
+                    >
+                        <meshStandardMaterial
+                            color="#526577"
+                            metalness={0.85}
+                            roughness={0.3}
+                        />
+                    </RoundedBox>
+
+                    <mesh position={[0, 0, 0.17]}>
+                        <boxGeometry args={[0.7, 0.06, 0.02]} />
+
+                        <meshBasicMaterial
+                            color={[0.3, 2, 3]}
+                            toneMapped={false}
+                        />
+                    </mesh>
+                </group>
+            ))}
+        </group>
+    );
+}
+
+===== RobotGuide.jsx =====
+import { useRef } from "react";
+import { useFrame } from "@react-three/fiber";
+import { useTexture } from "@react-three/drei";
+import { MathUtils, SRGBColorSpace } from "three";
+
+export default function RobotGuide() {
+    const robot = useRef(null);
+
+    const texture = useTexture("/images/xylo-robot.png");
+
+    texture.colorSpace = SRGBColorSpace;
+
+    useFrame(({ clock, pointer }, delta) => {
+        if (!robot.current) return;
+
+        robot.current.position.y =
+            Math.sin(clock.elapsedTime * 0.7) * 0.04;
+
+        robot.current.rotation.y = MathUtils.damp(
+            robot.current.rotation.y,
+            pointer.x * 0.025,
+            4,
+            delta
+        );
+    });
+
+    return (
+        <group ref={robot}>
+            <mesh>
+                <planeGeometry args={[4.5, 6.75]} />
+
+                <meshStandardMaterial
+                    map={texture}
+                    color="#dce5ed"
+                    transparent
+                    alphaTest={0.05}
+                    depthWrite={true}
+                    metalness={0}
+                    roughness={0.9}
+                    toneMapped={true}
+                />
+            </mesh>
+        </group>
+    );
+}
+
+===== SolutionsUniverse.jsx =====
+import { useEffect, useRef, useState } from "react";
+import { useFrame } from "@react-three/fiber";
+import { Text, RoundedBox, Html } from "@react-three/drei";
+import { MathUtils } from "three";
+
+import { useSolutions } from "../../../../providers/SolutionsProvider.jsx";
+
+import SavingsEstimator from "../../../home/SavingsEstimator.jsx";
+import "../../../home/SolutionsSection.css";
+
+import AnalyticsVisual from "../analytics/AnalyticsVisual.jsx";
+import SocialVisual from "../social/SocialVisual.jsx";
+import ChatVisual from "../chat/ChatVisual.jsx";
+import CommerceVisual from "../commerce/CommerceVisual.jsx";
+
+import {
+    navigateTo,
+    journeySelection
+} from "../../interactions/journeyNavigation.js";
+
+import "./SolutionInteractions.css";
+
+const visuals = {
+    sol_001: AnalyticsVisual,
+    sol_002: SocialVisual,
+    sol_003: ChatVisual,
+    sol_004: CommerceVisual
+};
+
+const colors = {
+    sol_001: "#38bdf8",
+    sol_002: "#a78bfa",
+    sol_003: "#2dd4bf",
+    sol_004: "#fbbf24"
+};
+
+function ServiceObject({ service, active, onSelect }) {
+    const object = useRef(null);
+
+    const Visual = visuals[service.id];
+    const color = colors[service.id] || "#67e8f9";
+
+    useFrame((_, delta) => {
+        if (!object.current) return;
+
+        const scale = MathUtils.damp(
+            object.current.scale.x,
+            active ? 1.15 : 1,
+            4,
+            delta
+        );
+
+        object.current.scale.setScalar(scale);
+    });
+
+    return (
+        <group
+            onClick={event => {
+                event.stopPropagation();
+                onSelect();
+            }}
+            onPointerOver={() => {
+                document.body.style.cursor = "pointer";
+            }}
+            onPointerOut={() => {
+                document.body.style.cursor = "";
+            }}
+        >
+            <group ref={object}>
+
+                <group position={[0, 0.7, 0]}>
+                    {Visual && <Visual />}
+                </group>
+
+                <RoundedBox
+                    args={[4.6, 0.7, 0.2]}
+                    radius={0.06}
+                >
+                    <meshStandardMaterial
+                        color="#15212c"
+                        metalness={0.7}
+                        roughness={0.35}
+                        emissive={color}
+                        emissiveIntensity={active ? 0.4 : 0.05}
+                    />
+                </RoundedBox>
+
+                <Text
+                    position={[0, 0, 0.15]}
+                    fontSize={0.28}
+                    maxWidth={4.3}
+                    textAlign="center"
+                    color="#ffffff"
+                >
+                    {service.name}
+                </Text>
+
+            </group>
+        </group>
+    );
+}
+
+export default function SolutionsUniverse() {
+    const { solutions } = useSolutions();
+
+    const scene = useRef(null);
+
+    const [visible, setVisible] = useState(false);
+
+    const [selected, setSelected] = useState(
+        journeySelection.solutionId
+    );
+
+    useEffect(() => {
+        function selectSolution(event) {
+            setSelected(event.detail);
+        }
+
+        window.addEventListener(
+            "ai-select-solution",
+            selectSolution
+        );
+
+        return () => {
+            window.removeEventListener(
+                "ai-select-solution",
+                selectSolution
+            );
+        };
+    }, []);
+
+    useFrame(({ camera }, delta) => {
+        const active =
+            camera.position.z < -175 &&
+            camera.position.z > -205;
+
+        if (active !== visible) {
+            setVisible(active);
+        }
+
+        if (scene.current) {
+            const scale = MathUtils.damp(
+                scene.current.scale.x,
+                1,
+                4,
+                delta
+            );
+
+            scene.current.scale.setScalar(scale);
+        }
+    });
+
+    const selectedService = solutions.find(
+        service => service.id === selected
+    );
+
+    if (!visible) return null;
+
+    return (
+        <group position={[0, 0, -225]}>
+            <group ref={scene} scale={0.01}>
+
+                <Text
+                    position={[0, 7, 0]}
+                    fontSize={0.9}
+                    color="#ffffff"
+                >
+                    XYLO4AI Solution Stack
+                </Text>
+
+                <Text
+                    position={[0, 5.8, 0]}
+                    fontSize={0.35}
+                    color="#cbd5e1"
+                >
+                    Explore real AI systems built for real business impact.
+                </Text>
+
+                {solutions.map((service, index) => (
+                    <group
+                        key={service.id}
+                        position={[
+                            index % 2 === 0 ? -4 : 4,
+                            1 - Math.floor(index / 2) * 4.5,
+                            0
+                        ]}
+                    >
+                        <ServiceObject
+                            service={service}
+                            active={selected === service.id}
+                            onSelect={() => {
+                                setSelected(previous =>
+                                    previous === service.id
+                                        ? null
+                                        : service.id
+                                );
+                            }}
+                        />
+                    </group>
+                ))}
+
+            </group>
+
+            {selectedService && (
+                <Html fullscreen style={{ pointerEvents: "none" }}>
+
+                    <div
+                        className="ai-service-details"
+                        onPointerDown={e => e.stopPropagation()}
+                        onPointerUp={e => e.stopPropagation()}
+                        onClick={e => e.stopPropagation()}
+                        onKeyDown={e => e.stopPropagation()}
+                    >
+                        <button
+                            type="button"
+                            className="ai-service-close"
+                            aria-label="Close solution details"
+                            onClick={() => setSelected(null)}
+                        >
+                            Ã—
+                        </button>
+
+                        <h3>{selectedService.name}</h3>
+
+                        <p>{selectedService.description}</p>
+
+                        <div className="ai-service-actions">
+
+                            <SavingsEstimator
+                                key={selectedService.id}
+                                name={selectedService.name}
+                            />
+
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    navigateTo("consultation")
+                                }
+                            >
+                                View Demo â†’
+                            </button>
+
+                        </div>
+                    </div>
+
+                </Html>
+            )}
+
+        </group>
+    );
+}

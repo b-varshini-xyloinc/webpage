@@ -5,6 +5,8 @@
     transform: translateX(-50%);
 
     width: min(620px, 90vw);
+    max-height: calc(100dvh - 160px);
+    overflow-y: auto;
     box-sizing: border-box;
     padding: 22px;
 

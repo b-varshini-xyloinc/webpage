@@ -1,6 +1,12 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
-import { Object3D, Vector3, CurvePath, LineCurve3 } from "three";
+
+import {
+    Object3D,
+    Vector3,
+    CurvePath,
+    LineCurve3
+} from "three";
 
 export default function BrainSignals() {
     const signals = useRef(null);
@@ -9,41 +15,45 @@ export default function BrainSignals() {
     const point = useMemo(() => new Vector3(), []);
 
     const paths = useMemo(() => {
-        return Array.from({ length: 4 }, (_, index) => {
-            const x = -0.7 + index * 0.4;
+
+        return [0, 4, 8].map(index => {
+            const x = -0.77 + index * 0.14;
 
             const vertices = [
-                new Vector3(x * 1.6, 1.55, -0.10),
-                new Vector3(x * 1.6, 1.3, -0.10),
-                new Vector3(x, 1.05, -0.10),
-                new Vector3(x, 0.85, -0.10)
+                new Vector3(x * 1.6, 1.7, -0.12),
+                new Vector3(x * 1.6, 1.35, -0.12),
+                new Vector3(x, 1.05, -0.12),
+                new Vector3(x, 0.85, -0.12)
             ];
 
             const path = new CurvePath();
 
             for (let i = 0; i < vertices.length - 1; i++) {
                 path.add(
-                    new LineCurve3(vertices[i], vertices[i + 1])
+                    new LineCurve3(
+                        vertices[i],
+                        vertices[i + 1]
+                    )
                 );
             }
 
             return path;
         });
+
     }, []);
 
     useFrame(({ clock }) => {
         if (!signals.current) return;
 
-        const time = clock.elapsedTime;
+        for (let i = 0; i < 12; i++) {
 
-        for (let i = 0; i < 16; i++) {
-            const side = Math.floor(i / 4);
-            const index = i % 4;
+            const side = Math.floor(i / 3);
+            const index = i % 3;
 
             const progress =
-                (time * 0.65 + i * 0.17) % 1;
+                (clock.elapsedTime * 0.4 + i * 0.17) % 1;
 
-            paths[index].getPoint(progress, point);
+            paths[index].getPointAt(progress, point);
 
             const angle = side * Math.PI / 2;
 
@@ -68,14 +78,14 @@ export default function BrainSignals() {
     return (
         <instancedMesh
             ref={signals}
-            args={[undefined, undefined, 16]}
+            args={[undefined, undefined, 12]}
             frustumCulled={false}
         >
-            <sphereGeometry args={[0.035, 8, 8]} />
+            <sphereGeometry args={[0.025, 8, 8]} />
 
             <meshBasicMaterial
-                color={[0.3, 2, 3]}
-                toneMapped={false}
+                color="#81b5c8"
+                toneMapped={true}
             />
         </instancedMesh>
     );

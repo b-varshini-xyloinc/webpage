@@ -12,6 +12,8 @@
     max-width: 95vw;
 
     pointer-events: auto;
+    flex-wrap: wrap;
+    z-index: 20;
 }
 
 .universe-navigation button {
@@ -43,31 +45,14 @@
     outline-offset: 4px;
 }
 
-@media (max-width: 620px) {
+@media (max-width: 960px) {
     .universe-navigation {
-        bottom: 20px;
-        gap: 8px;
-    }
-
-    .universe-navigation button {
-        padding: 10px 12px;
-        font-size: 12px;
-    }
-}
-.universe-navigation {
-    flex-wrap: wrap;
-    width: max-content;
-    max-width: 95vw;
-    z-index: 20;
-}
-
-@media (max-width: 760px) {
-    .universe-navigation {
+        bottom: max(12px, env(safe-area-inset-bottom));
         gap: 6px;
     }
 
     .universe-navigation button {
-        padding: 8px 10px;
-        font-size: 11px;
+        padding: 9px 10px;
+        font-size: 12px;
     }
 }

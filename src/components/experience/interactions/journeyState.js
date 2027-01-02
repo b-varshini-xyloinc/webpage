@@ -2,11 +2,16 @@ export const journeyState = {
     opened: false,
     entering: false,
     entered: false,
-    travel: 0
+    travel: 0,
+
+    robotMouthOpened: false
 };
 
 export function enterUniverse() {
-    if (journeyState.entering || journeyState.entered) {
+    if (
+        journeyState.entering ||
+        journeyState.entered
+    ) {
         return;
     }
 
@@ -18,4 +23,6 @@ export function resetJourney() {
     journeyState.entering = false;
     journeyState.entered = false;
     journeyState.travel = 0;
+
+    journeyState.robotMouthOpened = false;
 }

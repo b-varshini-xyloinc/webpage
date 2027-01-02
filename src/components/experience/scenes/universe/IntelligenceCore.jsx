@@ -90,7 +90,7 @@ export default function IntelligenceCore() {
                     <meshStandardMaterial
                         color="#164e75"
                         emissive="#22d3ee"
-                        emissiveIntensity={2}
+                        emissiveIntensity={0.4}
                         metalness={0.6}
                         roughness={0.2}
                     />
@@ -123,10 +123,10 @@ export default function IntelligenceCore() {
                     <mesh position={[0, 0, 0.17]}>
                         <boxGeometry args={[0.7, 0.06, 0.02]} />
 
-                        <meshBasicMaterial
-                            color={[0.3, 2, 3]}
-                            toneMapped={false}
-                        />
+                      <meshBasicMaterial
+    color="#478da5"
+    toneMapped={true}
+/>
                     </mesh>
                 </group>
             ))}
